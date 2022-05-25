@@ -1,24 +1,26 @@
 #Créé par Sébastien Doutreluingne
 #le 25/05/2022
 
+import sys
 
-
-class start:
+class Start:
 
     # paramètres algo
-    def __init__(self, data1, data2, data3, data4, data5, data6):
-        self.nbrGeneration = data1
-        self.nbrMissions = data2
-        self.nbrIntervenant = 200
-        self.taillePopulation = 0
-        self.tauxCroisement = 0.8
-        self.coefContraintesSoft = 0.1
-        self.tauxMutation = 0.8
-        self.penalite = 0
+    def __init__(self, nbrGeneration, nbrMissions, nbrIntervenant, taillePopulation, tauxCroisement,
+                 coefContraintesSoft, tauxMutation, penalite):
+        self.nbrGeneration = nbrGeneration
+        self.nbrMissions = nbrMissions
+        self.nbrIntervenant = nbrIntervenant
+        self.taillePopulation = taillePopulation
+        self.tauxCroisement = tauxCroisement
+        self.coefContraintesSoft = coefContraintesSoft
+        self.tauxMutation = tauxMutation
+        self.penalite = penalite
 
 
 
-
+Start(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6], sys.argv[7], sys.argv[8])
+print('Welcome to Real Python!')
 
 
 
