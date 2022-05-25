@@ -1,5 +1,6 @@
 from Constants import SPECIALITE, COMPETENCE, JOUR_DE_LA_SEMAINE
 import Mission
+from Contraintes import *
 
 class Intervenant:
     def __init__(self, id: int, specialite: SPECIALITE, competence: COMPETENCE):
@@ -25,5 +26,8 @@ class Intervenant:
         for missionsDuJour in self.missions:
             for mission in self.missions[missionsDuJour]:
                 mission.printMission()
-    
+
+        #Contraintes.verifPauseMidi(mission);
+
+
   
