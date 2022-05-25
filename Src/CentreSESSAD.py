@@ -49,7 +49,8 @@ class CentreSESSAD:
     def generateIntervenant(self, id):
         specialite = SPECIALITE(random.randint(1, 5))
         competence = COMPETENCE(random.randint(1, 2))
-        return Intervenant(id, specialite, competence)
+        quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
+        return Intervenant(id, specialite, competence, quotaTravail)
     
     def attributionMission(self, mission):
         listIntervenants = copy.copy(self.intervenants)

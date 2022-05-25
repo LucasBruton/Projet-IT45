@@ -46,8 +46,15 @@ class Contraintes:
 
 
 
-    def verifHeureMaxi(self):
-        pass
+    def verifHeureMaxi(intervenant):
+        for jour in missionIntervenant:
+            nombreHeureTravaille = 0
+            for mission in missionIntervenant[jour]:
+                nombreHeureTravaille += (mission.heureFin - mission.heureDebut)
+            if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
+                if(nombreHeureTravaille >= ):
+
+
     def verifLimHeureSupp(self):
         pass
     def verifAmpliJour(self):

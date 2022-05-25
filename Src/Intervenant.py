@@ -1,12 +1,14 @@
-from Constants import SPECIALITE, COMPETENCE, JOUR_DE_LA_SEMAINE
+from Constants import SPECIALITE, COMPETENCE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVAIL
 import Mission
 from Contraintes import *
 
+
 class Intervenant:
-    def __init__(self, id: int, specialite: SPECIALITE, competence: COMPETENCE):
+    def __init__(self, id: int, specialite: SPECIALITE, competence: COMPETENCE, quotaTravail : QUOTA_DE_TRAVAIL):
         self.id = id
         self.specialite = specialite
         self.competence = competence
+        self.quotaTravail = quotaTravail
         self.missions = {
             JOUR_DE_LA_SEMAINE.Lundi: [],
             JOUR_DE_LA_SEMAINE.Mardi: [],
@@ -22,6 +24,7 @@ class Intervenant:
         print("Intervenant "+str(self.id))
         print(self.specialite)
         print(self.competence)
+        print(self.quotaTravail)
         print("\n")
         for missionsDuJour in self.missions:
             for mission in self.missions[missionsDuJour]:
