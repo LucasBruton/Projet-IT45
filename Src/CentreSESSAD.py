@@ -13,6 +13,7 @@ La classe génère les missions et les intervenants d'une solution.
 Le centre est positionné en 0 0
 """
 class CentreSESSAD:
+    # Constructeur de la classe
     def __init__(self, nbMissions: int, nbIntervenants: int):
         self.posX = 0
         self.posY = 0
