@@ -1,6 +1,9 @@
+from code import interact
 from Mission import Mission
+from Intervenant import Intervenant
 from Constants import *
 import random
+import copy
 
 class CentreSESSAD:
     def __init__(self, nbMissions: int, nbIntervenants: int):
@@ -14,26 +17,48 @@ class CentreSESSAD:
             JOUR_DE_LA_SEMAINE.Jeudi: [],
             JOUR_DE_LA_SEMAINE.Vendredi: []
         } 
+        for i in range(nbIntervenants):
+            self.intervenants.append(self.generateIntervenant(i))
+            
         for i in range(nbMissions):
             mission = self.generateMission(i)
             self.missions[mission.jourDeLaSemaine].append(mission)
             
         for missionsDuJour in self.missions:
+            self.missions[missionsDuJour].sort(key=sortMissions)
             for mission in self.missions[missionsDuJour]:
-                mission.printMission()
+                self.attributionMission(mission)
+                
+        for intervenant in self.intervenants:
+            intervenant.printIntervenant()
         
+                
     def generateMission(self, id: int):
         jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
         horaireDebut = random.randint(6, 17)
         horaireFin = horaireDebut + random.randint(1, 4)
         if(horaireFin > 18):
             horaireFin = 18
-        specilaite = SPECIALITE(random.randint(1, 5))
+        specialite = SPECIALITE(random.randint(1, 5))
         competence = COMPETENCE(random.randint(1, 2))
         posX = random.randint(-80, 80)
         posY = random.randint(-80, 80)
         
-        return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, posX, posY, specilaite, competence)
+        return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, posX, posY, specialite, competence)
 
+    def generateIntervenant(self, id):
+        specialite = SPECIALITE(random.randint(1, 5))
+        competence = COMPETENCE(random.randint(1, 2))
+        return Intervenant(id, specialite, competence)
+    
+    def attributionMission(self, mission):
+        listIntervenants = copy.copy(self.intervenants)
+        intervenant = listIntervenants[random.randint(0, len(listIntervenants) - 1)] 
+        mission.intervenant = intervenant
+        intervenant.setMission(mission)
         
-centre = CentreSESSAD(10, 10)
+    
+def sortMissions(mission):
+    return mission.heureDebut
+        
+centre = CentreSESSAD(15, 2)

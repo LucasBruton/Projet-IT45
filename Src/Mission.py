@@ -12,7 +12,7 @@ class Mission:
         self.intervenant = None  
         self.specialite = specialite
         self.competence = competence   
-        
+       
     def printMission(self):
         print("Mission "+str(self.id))
         print(self.jourDeLaSemaine)
