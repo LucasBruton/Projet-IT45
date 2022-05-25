@@ -102,5 +102,4 @@ class CentreSESSAD:
 # Cette fonction permet de trier le tableau des missions d'un jour par heure de début
 def sortMissions(mission):
     return mission.heureDebut
-    
-
+        
