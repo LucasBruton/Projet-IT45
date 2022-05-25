@@ -1,8 +1,29 @@
-from Constants import SPECIALITE, COMPETENCE
+from Constants import SPECIALITE, COMPETENCE, JOUR_DE_LA_SEMAINE
+import Mission
 
 class Intervenant:
     def __init__(self, id: int, specialite: SPECIALITE, competence: COMPETENCE):
         self.id = id
         self.specialite = specialite
         self.competence = competence
-        self.missionsDuJour = []
+        self.missions = {
+            JOUR_DE_LA_SEMAINE.Lundi: [],
+            JOUR_DE_LA_SEMAINE.Mardi: [],
+            JOUR_DE_LA_SEMAINE.Mercredi: [],
+            JOUR_DE_LA_SEMAINE.Jeudi: [],
+            JOUR_DE_LA_SEMAINE.Vendredi: []
+        } 
+        
+    def setMission(self, mission: Mission):
+        self.missions[mission.jourDeLaSemaine].append(mission)   
+         
+    def printIntervenant(self):
+        print("Intervenant "+str(self.id))
+        print(self.specialite)
+        print(self.competence)
+        print("\n")
+        for missionsDuJour in self.missions:
+            for mission in self.missions[missionsDuJour]:
+                mission.printMission()
+    
+  
