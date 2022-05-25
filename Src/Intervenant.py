@@ -16,7 +16,8 @@ class Intervenant:
             JOUR_DE_LA_SEMAINE.Jeudi: [],
             JOUR_DE_LA_SEMAINE.Vendredi: []
         } 
-        
+    
+    # ajoute une mission au planning de l'intervenant
     def setMission(self, mission: Mission):
         self.missions[mission.jourDeLaSemaine].append(mission)   
     
@@ -26,6 +27,7 @@ class Intervenant:
         self.missions[mission.jourDeLaSemaine].remove(mission)
         print(len(self.missions[mission.jourDeLaSemaine]))
          
+    # Affiche les données de l'intervenant
     def printIntervenant(self):
         print("Intervenant "+str(self.id))
         print(self.specialite)

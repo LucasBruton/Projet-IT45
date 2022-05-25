@@ -7,6 +7,11 @@ import random
 import copy
 from Contraintes import Contraintes
 
+"""
+Cette classe représente le centre SESSAD.
+La classe génère les missions et les intervenants d'une solution.
+Le centre est positionné en 0 0
+"""
 class CentreSESSAD:
     def __init__(self, nbMissions: int, nbIntervenants: int):
         self.posX = 0
@@ -32,7 +37,7 @@ class CentreSESSAD:
         for intervenant in self.intervenants:
             intervenant.printIntervenant()
         
-                
+    # Génère une mission    
     def generateMission(self, id: int):
         jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
         horaireDebut = random.randint(6, 17)
@@ -46,6 +51,7 @@ class CentreSESSAD:
         
         return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, posX, posY, specialite, competence)
 
+    # Génère un intervenant
     def generateIntervenant(self, id):
         specialite = SPECIALITE(random.randint(1, 5))
         competence = COMPETENCE(random.randint(1, 2))
@@ -91,7 +97,8 @@ class CentreSESSAD:
             
         
         
-    
+
+# Cette fonction permet de trier le tableau des missions d'un jour par heure de début
 def sortMissions(mission):
     return mission.heureDebut
     
