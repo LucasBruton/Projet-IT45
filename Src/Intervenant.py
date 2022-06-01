@@ -22,10 +22,7 @@ class Intervenant:
         self.missions[mission.jourDeLaSemaine].append(mission)   
     
     def removeMission(self, mission: Mission):
-        print("remove mission")
-        print(len(self.missions[mission.jourDeLaSemaine]))
         self.missions[mission.jourDeLaSemaine].remove(mission)
-        print(len(self.missions[mission.jourDeLaSemaine]))
          
     # Affiche les données de l'intervenant
     def printIntervenant(self):
@@ -38,7 +35,6 @@ class Intervenant:
             for mission in self.missions[missionsDuJour]:
                 mission.printMission()
 
-        #Contraintes.verifPauseMidi(mission);
 
 
   

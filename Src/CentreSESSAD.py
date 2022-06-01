@@ -28,15 +28,13 @@ class CentreSESSAD:
         
         for i in range(nbIntervenants):
             self.intervenants.append(self.generateIntervenant(i))
+            # self.intervenants[i].printIntervenant()
             
         for i in range(nbMissions):
             mission = self.generateMission(i)
             self.missions[mission.jourDeLaSemaine].append(mission)
-            
-        self.attributionMissions()
+            # mission.printMission()
                 
-        for intervenant in self.intervenants:
-            intervenant.printIntervenant()
         
     # Génère une mission    
     def generateMission(self, id: int):
@@ -69,7 +67,8 @@ class CentreSESSAD:
                 
                 if(not testAttribution):
                     return False
-        
+        for intervenant in self.intervenants:
+                intervenant.printIntervenant() 
         return True
     
     """
@@ -79,10 +78,8 @@ class CentreSESSAD:
     """
     def attributionMission(self, mission):
         listIntervenants = copy.copy(self.intervenants)
-        mission.intervenant = intervenant
-        intervenant.setMission(mission)
+
         testReussi = False
-        
         while(not testReussi and len(listIntervenants) > 0):
             intervenant = listIntervenants.pop(random.randint(0, len(listIntervenants) - 1)) 
             mission.intervenant = intervenant

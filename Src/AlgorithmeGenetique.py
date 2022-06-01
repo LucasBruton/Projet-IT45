@@ -1,4 +1,5 @@
 from CentreSESSAD import CentreSESSAD
+import FitnessCentreSESSAD
 
 class AlgorithmeGenetique:
     def __init__(self, nbrGeneration: int, nbrMissions: int, nbrIntervenant: int, taillePopulation: int, tauxCroisement: float, coefContraintesSoft: float, tauxMutation: float, penalite: int):
@@ -17,5 +18,8 @@ class AlgorithmeGenetique:
     
     def creationIndividus(self):
         for i in range(self.taillePopulation):
-            self.individus.append(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
+            centreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
+            while(not centreSESSAD.attributionMissions()):
+                centreSESSAD = CentreSESSAD(self.nbrMissions, self.nbrIntervenant)
+            self.individus.append(centreSESSAD)
             
