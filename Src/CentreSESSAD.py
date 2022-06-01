@@ -1,3 +1,4 @@
+from asyncio import constants
 from code import interact
 from Mission import Mission
 from Intervenant import Intervenant
@@ -18,6 +19,7 @@ class CentreSESSAD:
             JOUR_DE_LA_SEMAINE.Jeudi: [],
             JOUR_DE_LA_SEMAINE.Vendredi: []
         } 
+        
         for i in range(nbIntervenants):
             self.intervenants.append(self.generateIntervenant(i))
             
@@ -25,10 +27,7 @@ class CentreSESSAD:
             mission = self.generateMission(i)
             self.missions[mission.jourDeLaSemaine].append(mission)
             
-        for missionsDuJour in self.missions:
-            self.missions[missionsDuJour].sort(key=sortMissions)
-            for mission in self.missions[missionsDuJour]:
-                self.attributionMission(mission)
+        self.attributionMissions()
                 
         for intervenant in self.intervenants:
             intervenant.printIntervenant()
@@ -53,15 +52,47 @@ class CentreSESSAD:
         quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
         return Intervenant(id, specialite, competence, quotaTravail)
     
+    def attributionMissions(self):
+        testAttribution = True
+        for missionsDuJour in self.missions:
+            self.missions[missionsDuJour].sort(key=sortMissions)
+            
+            for mission in self.missions[missionsDuJour]:
+                testAttribution = self.attributionMission(mission)
+                
+                if(not testAttribution):
+                    return False
+        
+        return True
+    
+    """
+    Attribut un intervenant à une mission de manière aléatoire
+    Renvoie vrai si un intervenant a été attribué à la mission.
+    Sinon, renvoie faux
+    """
     def attributionMission(self, mission):
         listIntervenants = copy.copy(self.intervenants)
-        intervenant = listIntervenants[random.randint(0, len(listIntervenants) - 1)] 
         mission.intervenant = intervenant
         intervenant.setMission(mission)
+        testReussi = False
+        
+        while(not testReussi and len(listIntervenants) > 0):
+            intervenant = listIntervenants.pop(random.randint(0, len(listIntervenants) - 1)) 
+            mission.intervenant = intervenant
+            intervenant.setMission(mission)
+            testReussi = Contraintes.verifAllContraintes(intervenant)
+            
+            if(not testReussi):
+                mission.intervenant = None
+                intervenant.removeMission(mission)
+                
+        return testReussi
+            
+            
+        
         
     
 def sortMissions(mission):
     return mission.heureDebut
-        
-centre = CentreSESSAD(15, 2)
-contraintes = Contraintes.verifAllContraintes(centre.intervenants)
+    
+

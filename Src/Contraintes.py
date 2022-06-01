@@ -6,6 +6,7 @@
 from Mission import *
 from Constants import COMPETENCE, SPECIALITE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVAIL
 
+
 class Contraintes:
 
     def verifCompetenceInter(intervenant):
@@ -32,24 +33,6 @@ class Contraintes:
                         return False
                 iMission +=1
         return True
-
-    def verif1MissParInter(intervenants):
-
-        """Création d'une double boucle pour vérifier si l'id d'une mission de l'intervenant1
-            correspond à l'id d'une mission de l'intervenant2 """
-        for intervenant1 in intervenants:
-            for intervenant2 in intervenants:
-                """si l'intervenant 1 correspond à l'intervenant 2, c'est évidant qu'ils ont le même emplois du temps
-                #on va donc éviter ce genre de situation"""
-                if intervenant1 == intervenant2:
-                    continue
-                for jour in JOUR_DE_LA_SEMAINE:
-                    for missionInter1 in intervenant1.missions[jour]:
-                        for missionInter2 in intervenant2.missions[jour]:
-                            if missionInter1.id == missionInter2.id:
-                                return False
-        return True
-
 
 
     def verifPauseMidi(missionIntervenant):
@@ -97,23 +80,23 @@ class Contraintes:
             if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
                 if(nombreHeureTravaille > 8):
                     print("Intervenant", intervenant.id, jour, "False")
-                    #return False
+                    return False
                 else:
                     print("Intervenant ", intervenant.id, jour, "True")
-                   # return True
+                    return True
 
             else:
                 if(nombreHeureTravaille > 6):
                     print("Intervenant ", intervenant.id, jour, "False")
-                   # return False
+                    return False
                 else:
                     print("Intervenant ", intervenant.id, jour, "True")
-                   # return True
+                    return True
 
 
     def verifLimHeureSupp(self):
-
         pass
+    
     def verifAmpliJour(missionIntervenant):
         for jour in JOUR_DE_LA_SEMAINE:
             missionsDuJour = missionIntervenant[jour]
@@ -133,30 +116,34 @@ class Contraintes:
         pass
 
 
+    def verifAllContraintes(intervenant):
+        print("\nContraintes n°1 : Respect du quota de travail :")
+        if(not Contraintes.verifHeureMaxi(intervenant)):
+            return False
+        
+        print("\nContraintes n°2 : Respect de la pause midi")
+        if(not Contraintes.verifHeureMaxi(intervenant)):
+            return False
+        
+        print("\nContraintes n°3 : Respect de la pause midi")
+        if(not Contraintes.verifPauseMidi(intervenant.missions)):
+            return False
+        
+        print("\nContraintes n°4 : Respect de l'amplitude de toutes les journées")
+        if(not Contraintes.verifAmpliJour(intervenant.missions)):
+            return False
+            
+        print("\nContraintes n°5 : Respect de la compétence de toutes les missions")
+        if(not Contraintes.verifCompetenceInter(intervenant)):
+            return False
+
+        print("\nContraintes n°6 : Respect de la non superposition des missions")
+        if(not Contraintes.verifNonSuperpoMiss(intervenant.missions)):
+            return False
+        
+        return True
 
 
-    def verifAllContraintes(intervenants):
-        for intervenant in intervenants:
-            print("\nContraintes n'6 : Respect du quota de travail :")
-            Contraintes.verifHeureMaxi(intervenant)
-            print("\nContraintes n'5 : Respect de la pause midi")
-            Verif = Contraintes.verifPauseMidi(intervenant.missions)
-            print("Respecter ?", Verif)
-            print("\nContraintes n'8 : Respect de l'amplitude de toutes les journées")
-            Verif = Contraintes.verifAmpliJour(intervenant.missions)
-            print("Respecter ?", Verif)
-            print("\nContraintes n'2 : Respect de la compétence de toutes les missions")
-            Verif = Contraintes.verifCompetenceInter(intervenant)
-            print("Respecter ?", Verif)
-            print("\nContraintes n'3 : Respect de la non superposition des missions")
-            Verif = Contraintes.verifNonSuperpoMiss(intervenant.missions)
-            print("Respecter ?", Verif)
-
-        print("\n\n\nContraintes n'4 : Respect que chaque mission soit faite par 1 seul et 1 seul intervenant")
-        Verif = Contraintes.verif1MissParInter(intervenants)
-        print("Respecter ?", Verif)
-
-#paramètres
 
 
 

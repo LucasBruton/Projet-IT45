@@ -19,6 +19,12 @@ class Intervenant:
         
     def setMission(self, mission: Mission):
         self.missions[mission.jourDeLaSemaine].append(mission)   
+    
+    def removeMission(self, mission: Mission):
+        print("remove mission")
+        print(len(self.missions[mission.jourDeLaSemaine]))
+        self.missions[mission.jourDeLaSemaine].remove(mission)
+        print(len(self.missions[mission.jourDeLaSemaine]))
          
     def printIntervenant(self):
         print("Intervenant "+str(self.id))
