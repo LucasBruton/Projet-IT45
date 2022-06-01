@@ -1,7 +1,7 @@
 import csv
 from Mission import Mission
 from Constants import *
-
+from Intervenant import Intervenant
 
 
 
@@ -23,13 +23,14 @@ def lectureMission():
         id = int(ligne[0])-1
 
         #Jour de la semaine
-        if ligne[1] == 1:
+        jourDeLaSemaineInt = ligne[1]
+        if jourDeLaSemaineInt == 1:
             jourDeLaSemaine = JOUR_DE_LA_SEMAINE.Lundi
-        elif ligne[1] == 2:
+        elif jourDeLaSemaineInt == 2:
             jourDeLaSemaine = JOUR_DE_LA_SEMAINE.Mardi
-        elif ligne[1] == 3:
+        elif jourDeLaSemaineInt == 3:
             jourDeLaSemaine = JOUR_DE_LA_SEMAINE.Mercredi
-        elif ligne[1] == 4:
+        elif jourDeLaSemaineInt == 4:
             jourDeLaSemaine = JOUR_DE_LA_SEMAINE.Jeudi
         else:
             jourDeLaSemaine = JOUR_DE_LA_SEMAINE.Vendredi
@@ -44,13 +45,14 @@ def lectureMission():
         else:
             competence = COMPETENCE.CodageLPC
         #Specialite
-        if(ligne[5] == "Menuiserie"):
+        specialite = ligne[5]
+        if(specialite == "Menuiserie"):
             specialite = SPECIALITE.Menuiserie
-        elif(ligne[5] == "Electricite"):
+        elif(specialite == "Electricite"):
             specialite = SPECIALITE.Electricite
-        elif (ligne[5] == "Mecanique"):
+        elif (specialite == "Mecanique"):
             specialite = SPECIALITE.Mecanique
-        elif (ligne[5] == "Jardinage"):
+        elif (specialite == "Jardinage"):
             specialite = SPECIALITE.Jardinage
         else:
             specialite = SPECIALITE.Musique
@@ -60,15 +62,58 @@ def lectureMission():
     fileMission.close()
     return missions, NombreMission
 
+#fonction qui lit le fichier Intervenant.csv
 def lectureIntervenant():
-    
+    #lecture du fichier Intervenant
+    fileIntervenant = open('../include/45-4/Intervenants.csv', 'r')
+    fichierIntervenant = csv.reader(fileIntervenant)
+    intervenants = []
+    NombreIntervenants = 0
+    for ligne in fichierIntervenant:
+        NombreIntervenants += 1
+        #ID de l'intervenant
+        id = int(ligne[0])-1
+        #compétence de l'intervenant
+        if ligne[1] == "LPC":
+            competence = COMPETENCE.LanguageDesSignes
+        else:
+            competence = COMPETENCE.CodageLPC
+
+        # Specialite
+        specialite = ligne[2]
+        if (ligne[2] == "Menuiserie"):
+            specialite = SPECIALITE.Menuiserie
+        elif (ligne[2] == "Electricite"):
+            specialite = SPECIALITE.Electricite
+        elif (ligne[2] == "Mecanique"):
+            specialite = SPECIALITE.Mecanique
+        elif (ligne[2] == "Jardinage"):
+            specialite = SPECIALITE.Jardinage
+        else:
+            specialite = SPECIALITE.Musique
+
+        # Quota de travail
+        quotaTravail = int(ligne[3])
+        if quotaTravail == 24:
+            quotaTravail = QUOTA_DE_TRAVAIL.TempsPartiel
+        else:
+            quotaTravail = QUOTA_DE_TRAVAIL.TempsPlein
+
+        intervenants.append(Intervenant(id, specialite, competence, quotaTravail))
+    fileIntervenant.close()
+    return intervenants, NombreIntervenants
 
 
 def testPrint():
     missions, nombreMission = lectureMission()[0], lectureMission()[1]
+    intervenants, nombreIntervenants = lectureIntervenant()[0], lectureIntervenant()[1]
     for jour in JOUR_DE_LA_SEMAINE:
         for mission in missions[jour]:
-            Mission.printMission(mission)
+            #Mission.printMission(mission)
             #print(mission.id)
+            i = 0
+    for intervenant in intervenants:
+        Intervenant.printIntervenant(intervenant)
+
 
 testPrint()
