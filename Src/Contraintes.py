@@ -8,6 +8,7 @@ from Constants import COMPETENCE, SPECIALITE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVA
 
 class Contraintes:
 
+    # Une mission ne peut être assignée qu'à une intervenant ayant la même compétence
     def verifCompetenceInter(intervenant):
         for jour in JOUR_DE_LA_SEMAINE:
             missionsDuJour = intervenant.missions[jour]
@@ -18,6 +19,7 @@ class Contraintes:
                     return False
         return True
 
+    # Chaque intervenant ne peut réaliser qu'une mission à la fois
     def verifNonSuperpoMiss(missionIntervenant):
 
         for jour in JOUR_DE_LA_SEMAINE:
@@ -33,25 +35,7 @@ class Contraintes:
                 iMission +=1
         return True
 
-    def verif1MissParInter(intervenants):
-
-        """Création d'une double boucle pour vérifier si l'id d'une mission de l'intervenant1
-            correspond à l'id d'une mission de l'intervenant2 """
-        for intervenant1 in intervenants:
-            for intervenant2 in intervenants:
-                """si l'intervenant 1 correspond à l'intervenant 2, c'est évidant qu'ils ont le même emplois du temps
-                #on va donc éviter ce genre de situation"""
-                if intervenant1 == intervenant2:
-                    continue
-                for jour in JOUR_DE_LA_SEMAINE:
-                    for missionInter1 in intervenant1.missions[jour]:
-                        for missionInter2 in intervenant2.missions[jour]:
-                            if missionInter1.id == missionInter2.id:
-                                return False
-        return True
-
-
-
+    #Accorder à chaque intervenant au moins une heure de pause midi par jour entre midi et 14h
     def verifPauseMidi(missionIntervenant):
         #missionPauseMidi = 0
         for jour in JOUR_DE_LA_SEMAINE:
@@ -88,14 +72,14 @@ class Contraintes:
 
 
 
-
+    #Respecter les heures maximales à travailler par jour
     def verifHeureMaxi(intervenant):
         for jour in JOUR_DE_LA_SEMAINE:
             nombreHeureTravaille = 0
             for mission in intervenant.missions[jour]:
                 nombreHeureTravaille += (mission.heureFin - mission.heureDebut)
             if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
-                if(nombreHeureTravaille > 8):
+                if(nombreHeureTravaille > 10):
                     print("Intervenant", intervenant.id, jour, "False")
                     #return False
                 else:
@@ -103,7 +87,7 @@ class Contraintes:
                    # return True
 
             else:
-                if(nombreHeureTravaille > 6):
+                if(nombreHeureTravaille > 8):
                     print("Intervenant ", intervenant.id, jour, "False")
                    # return False
                 else:
@@ -114,6 +98,8 @@ class Contraintes:
     def verifLimHeureSupp(self):
 
         pass
+
+    """Fonction permettant de vérifier une aplitude de 12h pour chaque intervenant"""
     def verifAmpliJour(missionIntervenant):
         for jour in JOUR_DE_LA_SEMAINE:
             missionsDuJour = missionIntervenant[jour]
@@ -134,7 +120,7 @@ class Contraintes:
 
 
 
-
+    #Vérification de toutes les contraintes
     def verifAllContraintes(intervenants):
         for intervenant in intervenants:
             print("\nContraintes n'6 : Respect du quota de travail :")
