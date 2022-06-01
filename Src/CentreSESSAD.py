@@ -4,6 +4,7 @@ from Intervenant import Intervenant
 from Constants import *
 import random
 import copy
+from Contraintes import Contraintes
 
 class CentreSESSAD:
     def __init__(self, nbMissions: int, nbIntervenants: int):
@@ -63,3 +64,4 @@ def sortMissions(mission):
     return mission.heureDebut
         
 centre = CentreSESSAD(15, 2)
+contraintes = Contraintes.verifAllContraintes(centre.intervenants)

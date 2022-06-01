@@ -2,7 +2,7 @@ from Intervenant import Intervenant
 from Constants import COMPETENCE, SPECIALITE, JOUR_DE_LA_SEMAINE
 
 class Mission:
-    def __init__(self, id: int, jourDeLaSemaine: JOUR_DE_LA_SEMAINE, heureDebut: int, heureFin: int, posX: int, posY: int, competence: COMPETENCE, specialite: SPECIALITE):
+    def __init__(self, id: int, jourDeLaSemaine: JOUR_DE_LA_SEMAINE, heureDebut: int, heureFin: int, posX: int, posY: int, specialite: SPECIALITE, competence: COMPETENCE):
         self.id = id
         self.jourDeLaSemaine = jourDeLaSemaine
         self.heureDebut = heureDebut
