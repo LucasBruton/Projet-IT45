@@ -2,12 +2,24 @@ import csv
 from Mission import Mission
 from Constants import *
 
+
+
+
+
 def lectureMission():
-    fileMission = open('../include/Missions.csv')
+    fileMission = open('../include/45-4/Missions.csv', 'r')
     fichierMission = csv.reader(fileMission)
-    i = 0
+    NombreMission = 0
+    missions = {
+        JOUR_DE_LA_SEMAINE.Lundi: [],
+        JOUR_DE_LA_SEMAINE.Mardi: [],
+        JOUR_DE_LA_SEMAINE.Mercredi: [],
+        JOUR_DE_LA_SEMAINE.Jeudi: [],
+        JOUR_DE_LA_SEMAINE.Vendredi: []
+    }
     for ligne in fichierMission:
         #id
+        NombreMission += 1
         id = int(ligne[0])-1
 
         #Jour de la semaine
@@ -44,6 +56,19 @@ def lectureMission():
             specialite = SPECIALITE.Musique
 
 
-    return Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence)
+        missions[jourDeLaSemaine].append(Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence))
+    fileMission.close()
+    return missions, NombreMission
 
-lectureMission().printMission()
+def lectureIntervenant():
+    
+
+
+def testPrint():
+    missions, nombreMission = lectureMission()[0], lectureMission()[1]
+    for jour in JOUR_DE_LA_SEMAINE:
+        for mission in missions[jour]:
+            Mission.printMission(mission)
+            #print(mission.id)
+
+testPrint()
