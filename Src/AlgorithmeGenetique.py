@@ -1,5 +1,5 @@
 from CentreSESSAD import CentreSESSAD
-import FitnessCentreSESSAD
+from FitnessCentreSESSAD import FitnessCentreSESSAD
 
 class AlgorithmeGenetique:
     def __init__(self, nbrGeneration: int, nbrMissions: int, nbrIntervenant: int, taillePopulation: int, tauxCroisement: float, coefContraintesSoft: float, tauxMutation: float, penalite: int):
@@ -12,14 +12,46 @@ class AlgorithmeGenetique:
         self.tauxMutation = tauxMutation
         self.penalite = penalite
         self.individus = []
+        self.fonctionObjectif = 1
         
     def lancerAlgo(self):
         self.creationIndividus()
+        self.evaluationPopulation()
+        
     
     def creationIndividus(self):
         for i in range(self.taillePopulation):
-            centreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
-            while(not centreSESSAD.attributionMissions()):
-                centreSESSAD = CentreSESSAD(self.nbrMissions, self.nbrIntervenant)
-            self.individus.append(centreSESSAD)
+            fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
+            while(not fitnessCentreSESSAD.centreSESSAD.attributionMissions()):
+                fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
+            self.individus.append(fitnessCentreSESSAD)
+    
+    def evaluationPopulation(self):
+        if(self.fonctionObjectif == 1):
+            pass
+        elif(self.functionObjectif == 2):
+            pass
+        elif(self.functionObjectif == 3):
+            pass
+        self.fonctionObjectif2()
+        self.individus.sort(key=sortFitnessCentreSESSAD, reverse=True)
+        for i in range(len(self.individus)):
+            print(self.individus[i].fitness)
+    
+    def fonctionObjectif1(self):
+        pass
+    
+    def fonctionObjectif2(self):
+        for i in range(self.taillePopulation):
+           self.individus[i].calculFitnessObjectif2(self.nbrMissions)
             
+            
+    def fonctionObjectif3(self):
+        pass
+    
+    def croisementDesParents(self):
+        nombreDeCroisement = self.taillePopulation if(self.taillePopulation %2 == 0) else (self.taillePopulation - 1)
+        
+        
+def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):
+    return fitnessCentreSESSAD.fitness     

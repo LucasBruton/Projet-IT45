@@ -64,9 +64,9 @@ class CentreSESSAD:
             
             for mission in self.missions[missionsDuJour]:
                 testAttribution = self.attributionMission(mission)
-                
                 if(not testAttribution):
                     return False
+                
         for intervenant in self.intervenants:
                 intervenant.printIntervenant() 
         return True

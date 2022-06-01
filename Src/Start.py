@@ -12,7 +12,6 @@ class Start:
         algo.lancerAlgo()
 
 Start(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), float(sys.argv[7]), int(sys.argv[8]))
-print('Welcome to Real Python!')
 
 
 
