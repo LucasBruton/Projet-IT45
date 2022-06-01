@@ -51,6 +51,13 @@ class AlgorithmeGenetique:
     
     def croisementDesParents(self):
         nombreDeCroisement = self.taillePopulation if(self.taillePopulation %2 == 0) else (self.taillePopulation - 1)
+        sommeUnsurFitness = 0
+        for i in range(self.taillePopulation):
+            sommeUnsurFitness += 1/self.individus[i].fitness
+        
+        for i in range(self.taillePopulation):
+           self.individus[i].calculProba(sommeUnsurFitness)
+           
         
         
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):

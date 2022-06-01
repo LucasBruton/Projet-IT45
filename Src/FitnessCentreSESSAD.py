@@ -14,6 +14,6 @@ class FitnessCentreSESSAD:
                     self.fitness += 1
         self.fitness *= (100/nbMissions)
     
-    def calculProbaObjectif2(self):
-        pass
+    def calculProba(self, sommeUnSurFi):
+        self.proba = (1/self.fitness)/sommeUnSurFi
     
