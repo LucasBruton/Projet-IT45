@@ -17,6 +17,8 @@ class AlgorithmeGenetique:
     def lancerAlgo(self):
         self.creationIndividus()
         self.evaluationPopulation()
+        self.calculProbaIndividus()
+        self.croisementParents()
         
     
     def creationIndividus(self):
@@ -49,7 +51,7 @@ class AlgorithmeGenetique:
     def fonctionObjectif3(self):
         pass
     
-    def croisementDesParents(self):
+    def calculProbaIndividus(self):
         nombreDeCroisement = self.taillePopulation if(self.taillePopulation %2 == 0) else (self.taillePopulation - 1)
         sommeUnsurFitness = 0
         for i in range(self.taillePopulation):
@@ -57,7 +59,10 @@ class AlgorithmeGenetique:
         
         for i in range(self.taillePopulation):
            self.individus[i].calculProba(sommeUnsurFitness)
-           
+        
+    def croisementParents():
+        pass
+        
         
         
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):
