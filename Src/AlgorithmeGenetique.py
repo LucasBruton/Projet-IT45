@@ -26,7 +26,7 @@ class AlgorithmeGenetique:
         self.calculProbaIndividus()
         self.croisementParents()
         
-    
+    # Cette fonction crée la 1e génération d'indivdus
     def creationIndividus(self):
         for i in range(self.taillePopulation):
             fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
