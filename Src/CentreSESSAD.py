@@ -10,7 +10,9 @@ from Contraintes import Contraintes
 """
 Cette classe représente le centre SESSAD.
 La classe génère les missions et les intervenants d'une solution.
-Le centre est positionné en 0 0
+Un centre est caractérisé par:
+- une liste d'intervenants
+- des missions trier par hour de la semaine
 """
 class CentreSESSAD:
     # Constructeur de la classe
@@ -57,6 +59,7 @@ class CentreSESSAD:
         quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
         return Intervenant(id, specialite, competence, quotaTravail)
     
+    # Attribue à chaque mission un intervenant
     def attributionMissions(self):
         testAttribution = True
         for missionsDuJour in self.missions:
@@ -73,6 +76,7 @@ class CentreSESSAD:
     
     """
     Attribut un intervenant à une mission de manière aléatoire
+    Tant qu'il reste des intervenants non testé, on essaye d'attribué un intervenant à la mission
     Renvoie vrai si un intervenant a été attribué à la mission.
     Sinon, renvoie faux
     """

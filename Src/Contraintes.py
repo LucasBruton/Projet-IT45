@@ -7,6 +7,7 @@ from Mission import *
 from Constants import COMPETENCE, SPECIALITE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVAIL
 
 
+# Constraintes du projet
 class Contraintes:
 
     # Une mission ne peut être assignée qu'à une intervenant ayant la même compétence

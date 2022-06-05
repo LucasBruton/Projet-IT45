@@ -2,7 +2,15 @@ from Constants import SPECIALITE, COMPETENCE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVA
 import Mission
 from Contraintes import *
 
-
+"""
+Cette classe représente un intervenant.
+Un intervenant est représenté par:
+- un identifiant
+- une specialité
+- une compétence
+- un quota de travail
+- les missions assignées à l'intervenant et qui sont triées par jour de la semaine
+"""
 class Intervenant:
     def __init__(self, id: int, specialite: SPECIALITE, competence: COMPETENCE, quotaTravail : QUOTA_DE_TRAVAIL):
         self.id = id
@@ -21,6 +29,7 @@ class Intervenant:
     def setMission(self, mission: Mission):
         self.missions[mission.jourDeLaSemaine].append(mission)   
     
+    # Enleve une mission à l'intervenant
     def removeMission(self, mission: Mission):
         self.missions[mission.jourDeLaSemaine].remove(mission)
          

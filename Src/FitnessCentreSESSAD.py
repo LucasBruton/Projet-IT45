@@ -1,5 +1,6 @@
 from CentreSESSAD import CentreSESSAD
 
+# Cette class permet d'assigner une fitness et une probabilité à un centre SESSAD
 class FitnessCentreSESSAD:
     def __init__(self, centreSESSAD: CentreSESSAD):
         self.centreSESSAD = centreSESSAD

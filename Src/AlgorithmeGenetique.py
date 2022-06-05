@@ -1,7 +1,13 @@
+from tokenize import Number
+from unicodedata import numeric
 from CentreSESSAD import CentreSESSAD
 from FitnessCentreSESSAD import FitnessCentreSESSAD
 
+"""
+Cette classe est utilisée pour lancer l'algorithme génétique du projet
+"""
 class AlgorithmeGenetique:
+    # Constructeur de la classe
     def __init__(self, nbrGeneration: int, nbrMissions: int, nbrIntervenant: int, taillePopulation: int, tauxCroisement: float, coefContraintesSoft: float, tauxMutation: float, penalite: int):
         self.nbrGeneration = nbrGeneration
         self.nbrMissions = nbrMissions
@@ -12,11 +18,11 @@ class AlgorithmeGenetique:
         self.tauxMutation = tauxMutation
         self.penalite = penalite
         self.individus = []
-        self.fonctionObjectif = 1
         
+    # Cette fonction lance l'algorithme
     def lancerAlgo(self):
         self.creationIndividus()
-        self.evaluationPopulation()
+        self.evaluationPopulation(2)
         self.calculProbaIndividus()
         self.croisementParents()
         
@@ -28,29 +34,48 @@ class AlgorithmeGenetique:
                 fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
             self.individus.append(fitnessCentreSESSAD)
     
-    def evaluationPopulation(self):
-        if(self.fonctionObjectif == 1):
+    # Evalue la population en fonction de numFonctionObjectif
+    # numFonctionObjectif correspond à une fonctione objective
+    def evaluationPopulation(self, numFonctionObjectif: Number):
+        if(numFonctionObjectif == 1):
             pass
-        elif(self.functionObjectif == 2):
+        elif(numFonctionObjectif == 2):
             pass
-        elif(self.functionObjectif == 3):
+        elif(numFonctionObjectif == 3):
             pass
         self.fonctionObjectif2()
         self.individus.sort(key=sortFitnessCentreSESSAD, reverse=True)
         for i in range(len(self.individus)):
             print(self.individus[i].fitness)
     
+    """ 
+    Calcul les fitness de tous les individus en fonction: 
+    L’équité et l’égalité entre les employés en harmonisant la charge de travail et la distance
+    parcourue
+    """
     def fonctionObjectif1(self):
         pass
     
+    """ 
+    Calcul les fitness detous les individus en fonction: 
+    Minimiser le nombre d’affectations dont la spécialité est insatisfaite
+    """
     def fonctionObjectif2(self):
         for i in range(self.taillePopulation):
            self.individus[i].calculFitnessObjectif2(self.nbrMissions)
             
-            
+    """ 
+    Calcul les fitness detous les individus en fonction: 
+    Minimiser le nombre d'heures non travaillées et d’heures supplémentaires et la distance
+    parcourue
+    """         
     def fonctionObjectif3(self):
         pass
     
+    """ 
+    Calcul une probabilité pour chaque individu en fonction de leur fitness
+    Une probabilité détermine la chance qu'un individu soit sélectionné comme parent pour les croisements 
+    """
     def calculProbaIndividus(self):
         nombreDeCroisement = self.taillePopulation if(self.taillePopulation %2 == 0) else (self.taillePopulation - 1)
         sommeUnsurFitness = 0
@@ -60,10 +85,11 @@ class AlgorithmeGenetique:
         for i in range(self.taillePopulation):
            self.individus[i].calculProba(sommeUnsurFitness)
         
+    # Cette fonction croise les indivis pour créer des enfants
     def croisementParents():
         pass
         
         
-        
+# Cette fonction est utilisé pour trier les individus par leur fitness    
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):
     return fitnessCentreSESSAD.fitness     
