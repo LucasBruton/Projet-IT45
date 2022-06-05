@@ -12,65 +12,27 @@ Cette classe représente le centre SESSAD.
 La classe génère les missions et les intervenants d'une solution.
 Un centre est caractérisé par:
 - une liste d'intervenants
-- des missions trier par hour de la semaine
+- des missions triées par jour de la semaine
 """
 class CentreSESSAD:
     # Constructeur de la classe
-    def __init__(self, nbMissions: int, nbIntervenants: int):
+    def __init__(self, missions, intervenants):
         self.posX = 0
         self.posY = 0
-        self.intervenants = []
-        self.missions = {
-            JOUR_DE_LA_SEMAINE.Lundi: [],
-            JOUR_DE_LA_SEMAINE.Mardi: [],
-            JOUR_DE_LA_SEMAINE.Mercredi: [],
-            JOUR_DE_LA_SEMAINE.Jeudi: [],
-            JOUR_DE_LA_SEMAINE.Vendredi: []
-        } 
-        
-        for i in range(nbIntervenants):
-            self.intervenants.append(self.generateIntervenant(i))
-            # self.intervenants[i].printIntervenant()
-            
-        for i in range(nbMissions):
-            mission = self.generateMission(i)
-            self.missions[mission.jourDeLaSemaine].append(mission)
-            # mission.printMission()
-                
-    # Génère une mission    
-    def generateMission(self, id: int):
-        jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
-        horaireDebut = random.randint(6, 17)
-        horaireFin = horaireDebut + random.randint(1, 4)
-        if(horaireFin > 18):
-            horaireFin = 18
-        specialite = SPECIALITE(random.randint(1, 5))
-        competence = COMPETENCE(random.randint(1, 2))
-        posX = random.randint(-80, 80)
-        posY = random.randint(-80, 80)
-        
-        return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, posX, posY, specialite, competence)
-
-    # Génère un intervenant
-    def generateIntervenant(self, id):
-        specialite = SPECIALITE(random.randint(1, 5))
-        competence = COMPETENCE(random.randint(1, 2))
-        quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
-        return Intervenant(id, specialite, competence, quotaTravail)
+        self.intervenants = intervenants
+        self.missions = missions
     
     # Attribue à chaque mission un intervenant
     def attributionMissions(self):
-        testAttribution = True
-        for missionsDuJour in self.missions:
-            self.missions[missionsDuJour].sort(key=sortMissions)
-            
-            for mission in self.missions[missionsDuJour]:
-                testAttribution = self.attributionMission(mission)
-                if(not testAttribution):
-                    return False
+        testAttribution = True   
+        for mission in self.missions:
+            testAttribution = self.attributionMission(mission)
+            if(not testAttribution):
+                return False
                 
         for intervenant in self.intervenants:
-                intervenant.printIntervenant() 
+            intervenant.printIntervenant() 
+                
         return True
     
     """

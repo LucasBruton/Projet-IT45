@@ -1,8 +1,11 @@
+import copy
 from tokenize import Number
-from unicodedata import numeric
 from CentreSESSAD import CentreSESSAD
 from FitnessCentreSESSAD import FitnessCentreSESSAD
-import random
+from Constants import *
+import random, math
+from Mission import Mission
+from Intervenant import Intervenant
 
 """
 Cette classe est utilisée pour lancer l'algorithme génétique du projet
@@ -18,7 +21,40 @@ class AlgorithmeGenetique:
         self.coefContraintesSoft = coefContraintesSoft
         self.tauxMutation = tauxMutation
         self.penalite = penalite
+        self.missions = []
         self.individus = []
+        self.intervenants = []
+        self.generateMissionsAndIntervenants()
+        
+    def generateMissionsAndIntervenants(self):
+        self.intervenants = []
+        for i in range(self.nbrIntervenant):
+            self.intervenants.append(self.generateIntervenant(i))
+            
+        self.missions = []
+        for i in range(self.nbrMissions):
+            self.missions.append(self.generateMission(i))
+        
+        # Génère une mission    
+    def generateMission(self, id: int):
+        jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
+        horaireDebut = random.randint(6, 17)
+        horaireFin = horaireDebut + random.randint(1, 4)
+        if(horaireFin > 18):
+            horaireFin = 18
+        specialite = SPECIALITE(random.randint(1, 5))
+        competence = COMPETENCE(random.randint(1, 2))
+        posX = random.randint(-80, 80)
+        posY = random.randint(-80, 80)
+        
+        return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, posX, posY, specialite, competence)
+
+    # Génère un intervenant
+    def generateIntervenant(self, id):
+        specialite = SPECIALITE(random.randint(1, 5))
+        competence = COMPETENCE(random.randint(1, 2))
+        quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
+        return Intervenant(id, specialite, competence, quotaTravail)
         
     # Cette fonction lance l'algorithme
     def lancerAlgo(self):
@@ -30,9 +66,10 @@ class AlgorithmeGenetique:
     # Cette fonction crée la 1e génération d'indivdus
     def creationIndividus(self):
         for i in range(self.taillePopulation):
-            fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
+            fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(copy.deepcopy(self.missions), copy.deepcopy(self.intervenants)))
             while(not fitnessCentreSESSAD.centreSESSAD.attributionMissions()):
-                fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(self.nbrMissions, self.nbrIntervenant))
+                # self.generateMissionsAndIntervenants()
+                fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(copy.deepcopy(self.missions), copy.deepcopy(self.intervenants)))
             self.individus.append(fitnessCentreSESSAD)
     
     # Evalue la population en fonction de numFonctionObjectif
@@ -107,6 +144,35 @@ class AlgorithmeGenetique:
                 return self.individus[i]
         
         return self.individus[self.taillePopulation - 1]
+    
+    def generationEnfants(self, parent1, parent2):
+        missionsParent1 = parent1.centreSESSAD.missionsParId
+        missionsParent2 = parent2.centreSESSAD.missionsParId
+        
+        if(len(missionsParent1)%2 == 0):     
+            moitie1Parent1 = missionsParent1[0, len(missionsParent1)/2]
+            moitie2Parent1 = missionsParent1[len(missionsParent1)/2 + 1, len(missionsParent1)]
+            moitie1Parent2 = missionsParent1[0, len(missionsParent2)/2]
+            moitie2Parent2 = missionsParent1[len(missionsParent2)/2 + 1, len(missionsParent2)]
+        else:
+            moitie1Parent1 = missionsParent1[0, math.floor(len(missionsParent1)/2)]
+            moitie2Parent1 = missionsParent1[math.ceil(len(missionsParent1)/2), len(missionsParent1)]
+            moitie1Parent2 = missionsParent1[0, math.floor(len(missionsParent2)/2)]
+            moitie2Parent2 = missionsParent1[math.ceil(len(missionsParent2)/2), len(missionsParent2)]
+            
+        missionsEnfant1 = moitie1Parent1 + moitie2Parent2
+        missionsEnfant2 = moitie1Parent2 + moitie2Parent1
+        intervenantsEnfant1 = copy.deepcopy(self.intervenants)
+        intervenantsEnfant2 = copy.deepcopy(self.intervenants)
+        
+        for i in range(len(missionsEnfant1)):
+            intervenantsEnfant1[missionsEnfant1[i].intervenant.id].setMission(missionsEnfant1[i])
+        
+        for i in range(len(missionsEnfant2)):
+            intervenantsEnfant2[missionsEnfant2[i].intervenant.id].setMission(missionsEnfant2[i])
+        
+        # return 2 enfants
+        
         
         
 # Cette fonction est utilisé pour trier les individus par leur fitness    

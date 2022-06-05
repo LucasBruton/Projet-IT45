@@ -27,7 +27,8 @@ class Intervenant:
     
     # ajoute une mission au planning de l'intervenant
     def setMission(self, mission: Mission):
-        self.missions[mission.jourDeLaSemaine].append(mission)   
+        self.missions[mission.jourDeLaSemaine].append(mission)  
+        self.individus.sort(key=sortMissionsParHoraire) 
     
     # Enleve une mission à l'intervenant
     def removeMission(self, mission: Mission):
@@ -45,5 +46,7 @@ class Intervenant:
                 mission.printMission()
 
 
-
+# Cette fonction permet de trier le tableau des missions d'un jour par horaire
+def sortMissionsParHoraire(mission):
+    return mission.heureDebut
   
