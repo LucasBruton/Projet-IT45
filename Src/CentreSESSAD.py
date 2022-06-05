@@ -37,7 +37,6 @@ class CentreSESSAD:
             self.missions[mission.jourDeLaSemaine].append(mission)
             # mission.printMission()
                 
-        
     # Génère une mission    
     def generateMission(self, id: int):
         jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))

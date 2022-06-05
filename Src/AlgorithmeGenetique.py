@@ -2,6 +2,7 @@ from tokenize import Number
 from unicodedata import numeric
 from CentreSESSAD import CentreSESSAD
 from FitnessCentreSESSAD import FitnessCentreSESSAD
+import random
 
 """
 Cette classe est utilisée pour lancer l'algorithme génétique du projet
@@ -44,7 +45,7 @@ class AlgorithmeGenetique:
         elif(numFonctionObjectif == 3):
             pass
         self.fonctionObjectif2()
-        self.individus.sort(key=sortFitnessCentreSESSAD, reverse=True)
+        self.individus.sort(key=sortFitnessCentreSESSAD)
         for i in range(len(self.individus)):
             print(self.individus[i].fitness)
     
@@ -84,10 +85,28 @@ class AlgorithmeGenetique:
         
         for i in range(self.taillePopulation):
            self.individus[i].calculProba(sommeUnsurFitness)
+           print(self.individus[i].proba)
         
     # Cette fonction croise les indivis pour créer des enfants
-    def croisementParents():
-        pass
+    def croisementParents(self):
+        for i in range(self.taillePopulation):
+            parent1 = self.choixParentRoulette()
+            parent2 = self.choixParentRoulette()
+            while(parent2 is parent1):
+                parent2 = self.choixParentRoulette()
+            
+    
+    # Selectionne un parent en utilisant la méthode de la roulette
+    def choixParentRoulette(self):
+        randomProba = random.random()
+        somme = 0
+        indivusSelectionne = None
+        for i in range(self.taillePopulation):
+            somme += self.individus[i].proba
+            if(randomProba <= somme):
+                return self.individus[i]
+        
+        return self.individus[self.taillePopulation - 1]
         
         
 # Cette fonction est utilisé pour trier les individus par leur fitness    
