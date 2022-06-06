@@ -37,7 +37,7 @@ class AlgorithmeGenetique:
         for i in range(self.nbrMissions):
             self.missions.append(self.generateMission(i))
         
-        # Génère une mission    
+    # Génère une mission    
     def generateMission(self, id: int):
         jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
         horaireDebut = random.randint(6, 17)
@@ -62,10 +62,20 @@ class AlgorithmeGenetique:
     def lancerAlgo(self):
         self.creationIndividus()
         self.evaluationPopulation(2)
-        self.calculProbaIndividus()
-        enfants = self.croisementParents()
-        self.mutationEnfants(enfants)
-        
+        for i in range(self.nbrGeneration):
+            if(self.individus[0].fitness == 0):
+                break
+            self.calculProbaIndividus()
+            enfants = self.croisementParents()
+            self.mutationEnfants(enfants)
+            self.evaluationEnfants(enfants, 2)
+            self.creationNouvelleGeneration(enfants)
+        self.individus = self.individus[0: math.ceil(len(self.individus)/2)]  
+        self.evaluationPopulation(2)
+        self.individus = self.individus[0: math.ceil(len(self.individus)/2)]  
+        self.evaluationPopulation(3)
+        print("Meilleur solution:\n")
+        self.individus[0].centreSESSAD.printSolution()
         
     # Cette fonction crée la 1e génération d'indivdus
     def creationIndividus(self):
@@ -80,12 +90,12 @@ class AlgorithmeGenetique:
     # numFonctionObjectif correspond à une fonctione objective
     def evaluationPopulation(self, numFonctionObjectif: Number):
         if(numFonctionObjectif == 1):
-            pass
+            self.fonctionObjectif1()
         elif(numFonctionObjectif == 2):
-            pass
+            self.fonctionObjectif2()
         elif(numFonctionObjectif == 3):
-            pass
-        self.fonctionObjectif2()
+            self.fonctionObjectif3()
+        
         self.individus.sort(key=sortFitnessCentreSESSAD)
         for i in range(len(self.individus)):
             print(self.individus[i].fitness)
@@ -103,7 +113,7 @@ class AlgorithmeGenetique:
     Minimiser le nombre d’affectations dont la spécialité est insatisfaite
     """
     def fonctionObjectif2(self):
-        for i in range(self.taillePopulation):
+        for i in range(len(self.individus)):
            self.individus[i].calculFitnessObjectif2(self.nbrMissions)
             
     """ 
@@ -251,8 +261,34 @@ class AlgorithmeGenetique:
                 previousIntervenantMission2.setMission(randomMission2)
                 previousIntervenantMission1.removeMission(randomMission2)
                 previousIntervenantMission2.removeMission(randomMission1)
-                
-            
+    
+    def evaluationEnfants(self, enfants, numFonctionObjectif: Number):
+        if(numFonctionObjectif == 1):
+            self.fitnessEnfantFonctionObjectif1(enfants)
+        elif(numFonctionObjectif == 2):
+            self.fitnessEnfantFonctionObjectif2(enfants)
+        elif(numFonctionObjectif == 3):
+            self.fitnessEnfantFonctionObjectif3(enfants)
+    
+    def fitnessEnfantFonctionObjectif1(self, enfants):            
+        for i in range(len(enfants)):
+           pass 
+    
+    def fitnessEnfantFonctionObjectif2(self, enfants):            
+        for i in range(len(enfants)):
+           enfants[i].calculFitnessObjectif2(self.nbrMissions)
+    
+    def fitnessEnfantFonctionObjectif3(self, enfants):            
+        for i in range(len(enfants)):
+           pass  
+    
+    def creationNouvelleGeneration(self, enfants):
+        self.individus.extend(enfants)
+        self.individus.sort(key=sortFitnessCentreSESSAD)
+        self.individus = self.individus[0: self.taillePopulation]  
+        for i in range(len(self.individus)):
+            print(self.individus[i].fitness)
+        
 # Cette fonction est utilisé pour trier les individus par leur fitness    
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):
     return fitnessCentreSESSAD.fitness     
