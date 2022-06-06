@@ -30,11 +30,22 @@ class CentreSESSAD:
             if(not testAttribution):
                 return False
                 
-        for intervenant in self.intervenants:
-            intervenant.printIntervenant() 
+        # for intervenant in self.intervenants:
+        #     intervenant.printIntervenant() 
                 
         return True
     
+    """ 
+    Test les contraintes hard sur les intervenants
+    Renvoie vrai si toutes les contraintes sont repectées pour chaque intervenant.
+    Sinon renvoie faux
+    """
+    def testContraintesHard(self):
+        for intervenant in self.intervenants:
+            if(not Contraintes.verifAllContraintes(intervenant)):
+                return False
+        
+        return True
     """
     Attribut un intervenant à une mission de manière aléatoire
     Tant qu'il reste des intervenants non testé, on essaye d'attribué un intervenant à la mission

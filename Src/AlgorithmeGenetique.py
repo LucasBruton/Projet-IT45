@@ -61,7 +61,8 @@ class AlgorithmeGenetique:
         self.creationIndividus()
         self.evaluationPopulation(2)
         self.calculProbaIndividus()
-        self.croisementParents()
+        enfants = self.croisementParents()
+        
         
     # Cette fonction crée la 1e génération d'indivdus
     def creationIndividus(self):
@@ -115,7 +116,6 @@ class AlgorithmeGenetique:
     Une probabilité détermine la chance qu'un individu soit sélectionné comme parent pour les croisements 
     """
     def calculProbaIndividus(self):
-        nombreDeCroisement = self.taillePopulation if(self.taillePopulation %2 == 0) else (self.taillePopulation - 1)
         sommeUnsurFitness = 0
         for i in range(self.taillePopulation):
             sommeUnsurFitness += 1/self.individus[i].fitness
@@ -126,11 +126,17 @@ class AlgorithmeGenetique:
         
     # Cette fonction croise les indivis pour créer des enfants
     def croisementParents(self):
-        for i in range(self.taillePopulation):
+        enfants = []
+        for i in range(math.floor(self.taillePopulation/2)):
             parent1 = self.choixParentRoulette()
             parent2 = self.choixParentRoulette()
             while(parent2 is parent1):
                 parent2 = self.choixParentRoulette()
+            for centre in self.generationEnfants(parent1, parent2):
+                if(centre.testContraintesHard()):
+                    enfants.append(FitnessCentreSESSAD(centre))
+        
+        return enfants
             
     
     # Selectionne un parent en utilisant la méthode de la roulette
@@ -146,32 +152,32 @@ class AlgorithmeGenetique:
         return self.individus[self.taillePopulation - 1]
     
     def generationEnfants(self, parent1, parent2):
-        missionsParent1 = parent1.centreSESSAD.missionsParId
-        missionsParent2 = parent2.centreSESSAD.missionsParId
-        
+        missionsParent1 = copy.deepcopy(parent1.centreSESSAD.missions)
+        missionsParent2 = copy.deepcopy(parent2.centreSESSAD.missions)
+
         if(len(missionsParent1)%2 == 0):     
-            moitie1Parent1 = missionsParent1[0, len(missionsParent1)/2]
-            moitie2Parent1 = missionsParent1[len(missionsParent1)/2 + 1, len(missionsParent1)]
-            moitie1Parent2 = missionsParent1[0, len(missionsParent2)/2]
-            moitie2Parent2 = missionsParent1[len(missionsParent2)/2 + 1, len(missionsParent2)]
+            moitie1Parent1 = missionsParent1[0: int(len(missionsParent1)/2)]
+            moitie2Parent1 = missionsParent1[int(len(missionsParent1)/2): int(len(missionsParent1))]
+            moitie1Parent2 = missionsParent2[0: int(len(missionsParent2)/2)]
+            moitie2Parent2 = missionsParent2[int(len(missionsParent2)/2): int(len(missionsParent2))]
         else:
-            moitie1Parent1 = missionsParent1[0, math.floor(len(missionsParent1)/2)]
-            moitie2Parent1 = missionsParent1[math.ceil(len(missionsParent1)/2), len(missionsParent1)]
-            moitie1Parent2 = missionsParent1[0, math.floor(len(missionsParent2)/2)]
-            moitie2Parent2 = missionsParent1[math.ceil(len(missionsParent2)/2), len(missionsParent2)]
+            moitie1Parent1 = missionsParent1[0: math.floor(len(missionsParent1)/2)]
+            moitie2Parent1 = missionsParent1[math.floor(len(missionsParent1)/2): int(len(missionsParent1))]
+            moitie1Parent2 = missionsParent2[0: math.floor(len(missionsParent2)/2)]
+            moitie2Parent2 = missionsParent2[math.floor(len(missionsParent2)/2): int(len(missionsParent2))]
             
         missionsEnfant1 = moitie1Parent1 + moitie2Parent2
         missionsEnfant2 = moitie1Parent2 + moitie2Parent1
         intervenantsEnfant1 = copy.deepcopy(self.intervenants)
         intervenantsEnfant2 = copy.deepcopy(self.intervenants)
         
-        for i in range(len(missionsEnfant1)):
+        for i in range(int(len(missionsEnfant1))):
             intervenantsEnfant1[missionsEnfant1[i].intervenant.id].setMission(missionsEnfant1[i])
         
-        for i in range(len(missionsEnfant2)):
+        for i in range(int(len(missionsEnfant2))):
             intervenantsEnfant2[missionsEnfant2[i].intervenant.id].setMission(missionsEnfant2[i])
         
-        # return 2 enfants
+        return [CentreSESSAD(missionsEnfant1, intervenantsEnfant1), CentreSESSAD(missionsEnfant2, intervenantsEnfant2)]
         
         
         

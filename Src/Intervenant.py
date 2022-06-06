@@ -28,7 +28,7 @@ class Intervenant:
     # ajoute une mission au planning de l'intervenant
     def setMission(self, mission: Mission):
         self.missions[mission.jourDeLaSemaine].append(mission)  
-        self.individus.sort(key=sortMissionsParHoraire) 
+        self.missions[mission.jourDeLaSemaine].sort(key=sortMissionsParHoraire) 
     
     # Enleve une mission à l'intervenant
     def removeMission(self, mission: Mission):
