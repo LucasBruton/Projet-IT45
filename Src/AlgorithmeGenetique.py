@@ -196,9 +196,9 @@ class AlgorithmeGenetique:
         return enfants
         
     def mutationChangementIntervenantMission(self, enfant):
-        nombreCroisements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement)
+        nombreChangements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement)
         missionsEnfant = copy.copy(enfant.centreSESSAD.missions)
-        for i in range(nombreCroisements):
+        for i in range(nombreChangements):
             randomMission = missionsEnfant[random.randint(0, len(missionsEnfant) - 1)]
             previousIntervenant = randomMission.intervenant
             listIntervenants = copy.copy(enfant.centreSESSAD.intervenants)
@@ -222,8 +222,37 @@ class AlgorithmeGenetique:
         
         
     def mutationCroisements(self, enfant):
-        pass
-        
+        nombreCroisements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement / 2)
+        missionsEnfant = copy.copy(enfant.centreSESSAD.missions)
+        for i in range(nombreCroisements):
+            randomMission1 = missionsEnfant[random.randint(0, len(missionsEnfant) - 1)]
+            missionsEnfant.remove(randomMission1)
+            randomMission2 = missionsEnfant[random.randint(0, len(missionsEnfant) - 1)]
+            missionsEnfant.remove(randomMission2)
+            
+            if(randomMission1.intervenant == randomMission2.intervenant or randomMission1.competence != randomMission2.competence):
+                continue
+
+            previousIntervenantMission1 = randomMission1.intervenant
+            previousIntervenantMission2 = randomMission2.intervenant
+            
+            randomMission1.intervenant = previousIntervenantMission2
+            randomMission2.intervenant = previousIntervenantMission1
+            previousIntervenantMission1.setMission(randomMission2)
+            previousIntervenantMission2.setMission(randomMission1)
+            previousIntervenantMission1.removeMission(randomMission1)
+            previousIntervenantMission2.removeMission(randomMission2)
+            
+            if(not Contraintes.verifAllContraintes(previousIntervenantMission1) 
+               or not Contraintes.verifAllContraintes(previousIntervenantMission2)):
+                randomMission1.intervenant = previousIntervenantMission1
+                randomMission2.intervenant = previousIntervenantMission2
+                previousIntervenantMission1.setMission(randomMission1)
+                previousIntervenantMission2.setMission(randomMission2)
+                previousIntervenantMission1.removeMission(randomMission2)
+                previousIntervenantMission2.removeMission(randomMission1)
+                
+            
 # Cette fonction est utilisé pour trier les individus par leur fitness    
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):
     return fitnessCentreSESSAD.fitness     
