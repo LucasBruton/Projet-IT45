@@ -1,4 +1,5 @@
 import copy
+from pydoc import doc
 from tokenize import Number
 from CentreSESSAD import CentreSESSAD
 from FitnessCentreSESSAD import FitnessCentreSESSAD
@@ -6,6 +7,7 @@ from Constants import *
 import random, math
 from Mission import Mission
 from Intervenant import Intervenant
+from Contraintes import Contraintes
 
 """
 Cette classe est utilisée pour lancer l'algorithme génétique du projet
@@ -62,6 +64,7 @@ class AlgorithmeGenetique:
         self.evaluationPopulation(2)
         self.calculProbaIndividus()
         enfants = self.croisementParents()
+        self.mutationEnfants(enfants)
         
         
     # Cette fonction crée la 1e génération d'indivdus
@@ -143,7 +146,6 @@ class AlgorithmeGenetique:
     def choixParentRoulette(self):
         randomProba = random.random()
         somme = 0
-        indivusSelectionne = None
         for i in range(self.taillePopulation):
             somme += self.individus[i].proba
             if(randomProba <= somme):
@@ -173,13 +175,54 @@ class AlgorithmeGenetique:
         
         for i in range(int(len(missionsEnfant1))):
             intervenantsEnfant1[missionsEnfant1[i].intervenant.id].setMission(missionsEnfant1[i])
+            missionsEnfant1[i].intervenant = intervenantsEnfant1[missionsEnfant1[i].intervenant.id]
         
         for i in range(int(len(missionsEnfant2))):
             intervenantsEnfant2[missionsEnfant2[i].intervenant.id].setMission(missionsEnfant2[i])
+            missionsEnfant2[i].intervenant = intervenantsEnfant2[missionsEnfant2[i].intervenant.id]
         
         return [CentreSESSAD(missionsEnfant1, intervenantsEnfant1), CentreSESSAD(missionsEnfant2, intervenantsEnfant2)]
+    
+    def mutationEnfants(self, enfants):
+        enfantsMutation = copy.copy(enfants)
+        nombreMutation = math.floor(len(enfants) * self.tauxMutation)
+        for i in range(nombreMutation):
+            enfantAMuter = enfantsMutation[random.randint(0, len(enfantsMutation)-1)]
+            if(0.5 < random.random()):
+                self.mutationChangementIntervenantMission(enfantAMuter)
+            else :
+                self.mutationCroisements(enfantAMuter)
+            enfantsMutation.remove(enfantAMuter)
+        return enfants
+        
+    def mutationChangementIntervenantMission(self, enfant):
+        nombreCroisements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement)
+        missionsEnfant = copy.copy(enfant.centreSESSAD.missions)
+        for i in range(nombreCroisements):
+            randomMission = missionsEnfant[random.randint(0, len(missionsEnfant) - 1)]
+            previousIntervenant = randomMission.intervenant
+            listIntervenants = copy.copy(enfant.centreSESSAD.intervenants)
+            listIntervenants.remove(previousIntervenant)
+
+            testMutationReussi = False
+            while(not testMutationReussi and len(listIntervenants) > 0):
+                randomIntervenant = listIntervenants.pop(random.randint(0, len(listIntervenants) - 1)) 
+                randomMission.intervenant = randomIntervenant
+                randomIntervenant.setMission(randomMission)
+                testMutationReussi = Contraintes.verifAllContraintes(randomIntervenant)
+                
+                if(not testMutationReussi):
+                    randomIntervenant.intervenant = None
+                    randomIntervenant.removeMission(randomMission)
+            
+            if(randomMission.intervenant == None):
+                randomMission.intervenant = previousIntervenant
+    
+            missionsEnfant.remove(randomMission)
         
         
+    def mutationCroisements(self, enfant):
+        pass
         
 # Cette fonction est utilisé pour trier les individus par leur fitness    
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):

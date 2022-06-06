@@ -30,9 +30,6 @@ class CentreSESSAD:
             if(not testAttribution):
                 return False
                 
-        # for intervenant in self.intervenants:
-        #     intervenant.printIntervenant() 
-                
         return True
     
     """ 
@@ -69,7 +66,9 @@ class CentreSESSAD:
         return testReussi
             
             
-        
+    def printSolution(self):
+        for intervenant in self.intervenants:
+            intervenant.printIntervenant() 
         
 
 # Cette fonction permet de trier le tableau des missions d'un jour par heure de début
