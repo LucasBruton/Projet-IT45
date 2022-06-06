@@ -8,8 +8,11 @@ from Intervenant import Intervenant
 
 def lectureMission():
     fileMission = open('../include/45-4/Missions.csv', 'r')
+    fileDistance = open('../include/45-4/Distances.csv', 'r')
     fichierMission = csv.reader(fileMission)
+    fichierDistance = csv.reader(fileDistance)
     NombreMission = 0
+    distance = []
     missions = {
         JOUR_DE_LA_SEMAINE.Lundi: [],
         JOUR_DE_LA_SEMAINE.Mardi: [],
@@ -17,6 +20,11 @@ def lectureMission():
         JOUR_DE_LA_SEMAINE.Jeudi: [],
         JOUR_DE_LA_SEMAINE.Vendredi: []
     }
+
+    #Récupère la distance
+    for ligne in fichierDistance:
+        distance.append(ligne)
+
     for ligne in fichierMission:
         #id
         NombreMission += 1
@@ -58,7 +66,7 @@ def lectureMission():
             specialite = SPECIALITE.Musique
 
 
-        missions[jourDeLaSemaine].append(Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence))
+        missions[jourDeLaSemaine].append(Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence, distance[NombreMission]))
     fileMission.close()
     return missions, NombreMission
 
