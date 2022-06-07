@@ -42,9 +42,9 @@ class AlgorithmeGenetique:
     def generateMission(self, id: int):
         jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
         heureDebut = random.randint(6, 17)
-        minutesDebut = random.randint(0, 60)
+        minutesDebut = random.randint(0, 59)
         heureFin = heureDebut + random.randint(1, 4)
-        minutesFin = random.randint(0, 60)
+        minutesFin = random.randint(0, 59)
         if(heureFin > 18):
             heureFin = 18
         specialite = SPECIALITE(random.randint(1, 5))
