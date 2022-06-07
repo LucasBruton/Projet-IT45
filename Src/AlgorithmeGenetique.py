@@ -41,15 +41,17 @@ class AlgorithmeGenetique:
     # Génère une mission    
     def generateMission(self, id: int):
         jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
-        horaireDebut = random.randint(6, 17)
-        horaireFin = horaireDebut + random.randint(1, 4)
-        if(horaireFin > 18):
-            horaireFin = 18
+        heureDebut = random.randint(6, 17)
+        minutesDebut = random.randint(0, 60)
+        heureFin = heureDebut + random.randint(1, 4)
+        minutesFin = random.randint(0, 60)
+        if(heureFin > 18):
+            heureFin = 18
         specialite = SPECIALITE(random.randint(1, 5))
         competence = COMPETENCE(random.randint(1, 2))
         distances = self.generateDistancesMissions(id)
         
-        return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, distances, specialite, competence)
+        return Mission(id, jourDeLaSemaine, heureDebut, minutesDebut, heureFin, minutesFin, distances, specialite, competence)
 
     # Génère un intervenant
     def generateIntervenant(self, id):
