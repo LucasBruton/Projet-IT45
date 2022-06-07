@@ -10,6 +10,7 @@ Un intervenant est représenté par:
 - une compétence
 - un quota de travail
 - les missions assignées à l'intervenant et qui sont triées par jour de la semaine
+- des distances par rapport aux autres missions et au centre SESSAD
 """
 class Intervenant:
     def __init__(self, id: int, specialite: SPECIALITE, competence: COMPETENCE, quotaTravail : QUOTA_DE_TRAVAIL):
