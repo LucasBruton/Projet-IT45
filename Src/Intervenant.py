@@ -2,7 +2,15 @@ from Constants import SPECIALITE, COMPETENCE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVA
 import Mission
 from Contraintes import *
 
-
+"""
+Cette classe représente un intervenant.
+Un intervenant est représenté par:
+- un identifiant
+- une specialité
+- une compétence
+- un quota de travail
+- les missions assignées à l'intervenant et qui sont triées par jour de la semaine
+"""
 class Intervenant:
     def __init__(self, id: int, specialite: SPECIALITE, competence: COMPETENCE, quotaTravail : QUOTA_DE_TRAVAIL):
         self.id = id
@@ -16,16 +24,17 @@ class Intervenant:
             JOUR_DE_LA_SEMAINE.Jeudi: [],
             JOUR_DE_LA_SEMAINE.Vendredi: []
         } 
-        
-    def setMission(self, mission: Mission):
-        self.missions[mission.jourDeLaSemaine].append(mission)   
     
+    # ajoute une mission au planning de l'intervenant
+    def setMission(self, mission: Mission):
+        self.missions[mission.jourDeLaSemaine].append(mission)  
+        self.missions[mission.jourDeLaSemaine].sort(key=sortMissionsParHoraire) 
+    
+    # Enleve une mission à l'intervenant
     def removeMission(self, mission: Mission):
-        print("remove mission")
-        print(len(self.missions[mission.jourDeLaSemaine]))
         self.missions[mission.jourDeLaSemaine].remove(mission)
-        print(len(self.missions[mission.jourDeLaSemaine]))
          
+    # Affiche les données de l'intervenant
     def printIntervenant(self):
         print("Intervenant "+str(self.id))
         print(self.specialite)
@@ -36,7 +45,8 @@ class Intervenant:
             for mission in self.missions[missionsDuJour]:
                 mission.printMission()
 
-        #Contraintes.verifPauseMidi(mission);
 
-
+# Cette fonction permet de trier le tableau des missions d'un jour par horaire
+def sortMissionsParHoraire(mission):
+    return mission.heureDebut
   

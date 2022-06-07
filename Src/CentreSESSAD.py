@@ -7,75 +7,52 @@ import random
 import copy
 from Contraintes import Contraintes
 
+"""
+Cette classe représente le centre SESSAD.
+La classe génère les missions et les intervenants d'une solution.
+Un centre est caractérisé par:
+- une liste d'intervenants
+- des missions triées par jour de la semaine
+"""
 class CentreSESSAD:
-    def __init__(self, nbMissions: int, nbIntervenants: int):
+    # Constructeur de la classe
+    def __init__(self, missions, intervenants):
         self.posX = 0
         self.posY = 0
-        self.intervenants = []
-        self.missions = {
-            JOUR_DE_LA_SEMAINE.Lundi: [],
-            JOUR_DE_LA_SEMAINE.Mardi: [],
-            JOUR_DE_LA_SEMAINE.Mercredi: [],
-            JOUR_DE_LA_SEMAINE.Jeudi: [],
-            JOUR_DE_LA_SEMAINE.Vendredi: []
-        } 
-        
-        for i in range(nbIntervenants):
-            self.intervenants.append(self.generateIntervenant(i))
-            
-        for i in range(nbMissions):
-            mission = self.generateMission(i)
-            self.missions[mission.jourDeLaSemaine].append(mission)
-            
-        self.attributionMissions()
-                
-        for intervenant in self.intervenants:
-            intervenant.printIntervenant()
-        
-                
-    def generateMission(self, id: int):
-        jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
-        horaireDebut = random.randint(6, 17)
-        horaireFin = horaireDebut + random.randint(1, 4)
-        if(horaireFin > 18):
-            horaireFin = 18
-        specialite = SPECIALITE(random.randint(1, 5))
-        competence = COMPETENCE(random.randint(1, 2))
-        posX = random.randint(-80, 80)
-        posY = random.randint(-80, 80)
-        
-        return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, posX, posY, specialite, competence)
-
-    def generateIntervenant(self, id):
-        specialite = SPECIALITE(random.randint(1, 5))
-        competence = COMPETENCE(random.randint(1, 2))
-        quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
-        return Intervenant(id, specialite, competence, quotaTravail)
+        self.intervenants = intervenants
+        self.missions = missions
     
+    # Attribue à chaque mission un intervenant
     def attributionMissions(self):
-        testAttribution = True
-        for missionsDuJour in self.missions:
-            self.missions[missionsDuJour].sort(key=sortMissions)
-            
-            for mission in self.missions[missionsDuJour]:
-                testAttribution = self.attributionMission(mission)
+        testAttribution = True   
+        for mission in self.missions:
+            testAttribution = self.attributionMission(mission)
+            if(not testAttribution):
+                return False
                 
-                if(not testAttribution):
-                    return False
-        
         return True
     
+    """ 
+    Test les contraintes hard sur les intervenants
+    Renvoie vrai si toutes les contraintes sont repectées pour chaque intervenant.
+    Sinon renvoie faux
+    """
+    def testContraintesHard(self):
+        for intervenant in self.intervenants:
+            if(not Contraintes.verifAllContraintes(intervenant)):
+                return False
+        
+        return True
     """
     Attribut un intervenant à une mission de manière aléatoire
+    Tant qu'il reste des intervenants non testé, on essaye d'attribué un intervenant à la mission
     Renvoie vrai si un intervenant a été attribué à la mission.
     Sinon, renvoie faux
     """
     def attributionMission(self, mission):
         listIntervenants = copy.copy(self.intervenants)
-        mission.intervenant = intervenant
-        intervenant.setMission(mission)
+
         testReussi = False
-        
         while(not testReussi and len(listIntervenants) > 0):
             intervenant = listIntervenants.pop(random.randint(0, len(listIntervenants) - 1)) 
             mission.intervenant = intervenant
@@ -89,10 +66,12 @@ class CentreSESSAD:
         return testReussi
             
             
+    def printSolution(self):
+        for intervenant in self.intervenants:
+            intervenant.printIntervenant() 
         
-        
-    
+
+# Cette fonction permet de trier le tableau des missions d'un jour par heure de début
 def sortMissions(mission):
     return mission.heureDebut
-    
-
+        

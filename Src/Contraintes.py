@@ -7,6 +7,7 @@ from Mission import *
 from Constants import COMPETENCE, SPECIALITE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVAIL
 
 
+# Constraintes du projet
 class Contraintes:
 
     # Une mission ne peut être assignée qu'à une intervenant ayant la même compétence
@@ -16,6 +17,7 @@ class Contraintes:
             # pour chaque mission dans les missions de l'intervenant
             """Pour chaque compétence de mission, vérifier si elle correspond à l'intervenant"""
             for mission in missionsDuJour:
+                
                 if mission.competence != intervenant.competence:
                     return False
         return True
@@ -52,7 +54,7 @@ class Contraintes:
                 if(mission.heureDebut == 13 and i !=0):     #Si ce n'est pas le première mission
                     if(mission.jourDeLaSemaine == missionsDuJour[i-1].jourDeLaSemaine \
                             and missionsDuJour[i-1].heureFin >= 13):
-                        print("Probleme avec une mission:", mission.id)
+                        # print("Probleme avec une mission:", mission.id)
                         return False
 
                 """Si une mission termine à 13h, il faut vérifier que la prochaine ne commence pas à 13h
@@ -61,12 +63,12 @@ class Contraintes:
                 if (mission.heureFin == 13 and i < len(missionsDuJour)-1):
                     if(mission.jourDeLaSemaine == missionsDuJour[i + 1].jourDeLaSemaine \
                             and missionsDuJour[i + 1].heureDebut <= 13):
-                        print("Probleme avec une mission:", mission.id)
+                        # print("Probleme avec une mission:", mission.id)
                         return False
                 """Si une mission commence entre 10h et 12h et que la duree de la mission n'est inférieure à la 
                  difference entre l'heure de fin max de la pause repas et l'heure de debut de la mission"""
                 if (mission.heureDebut >= 10 and mission.heureDebut <= 12 and not(14-mission.heureDebut > dureeMission)):
-                    print("Probleme avec une mission:", mission.id)
+                    # print("Probleme avec une mission:", mission.id)
                     return False
                 i+=1
         return True
@@ -81,18 +83,18 @@ class Contraintes:
                 nombreHeureTravaille += (mission.heureFin - mission.heureDebut)
             if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
                 if(nombreHeureTravaille > 10):
-                    print("Intervenant", intervenant.id, jour, "False")
+                    # print("Intervenant", intervenant.id, jour, "False")
                     return False
                 else:
-                    print("Intervenant ", intervenant.id, jour, "True")
+                    # print("Intervenant ", intervenant.id, jour, "True")
                     return True
 
             else:
                 if(nombreHeureTravaille > 8):
-                    print("Intervenant ", intervenant.id, jour, "False")
+                    # print("Intervenant ", intervenant.id, jour, "False")
                     return False
                 else:
-                    print("Intervenant ", intervenant.id, jour, "True")
+                    # print("Intervenant ", intervenant.id, jour, "True")
                     return True
 
 
@@ -110,7 +112,7 @@ class Contraintes:
             if(len(missionsDuJour) > 0):
                 amplitude = missionsDuJour[len(missionsDuJour)-1].heureFin - missionsDuJour[0].heureDebut
                 if(amplitude > 12):
-                    print("Amplitude dépassé jour", jour, amplitude)
+                    # print("Amplitude dépassé jour", jour, amplitude)
                     return False
         return True
             
@@ -121,27 +123,23 @@ class Contraintes:
 
     # Vérifie toutes les contraintes hard pour un intervenant
     def verifAllContraintes(intervenant):
-        print("\nContraintes n°1 : Respect du quota de travail :")
+        # print("\nContraintes n°1 : Respect du quota de travail :")
         if(not Contraintes.verifHeureMaxi(intervenant)):
             return False
         
-        print("\nContraintes n°2 : Respect de la pause midi")
+        # print("\nContraintes n°2 : Respect du quota de travail")
         if(not Contraintes.verifHeureMaxi(intervenant)):
             return False
         
-        print("\nContraintes n°3 : Respect de la pause midi")
-        if(not Contraintes.verifPauseMidi(intervenant.missions)):
-            return False
-        
-        print("\nContraintes n°4 : Respect de l'amplitude de toutes les journées")
+        # print("\nContraintes n°3 : Respect de l'amplitude de toutes les journées")
         if(not Contraintes.verifAmpliJour(intervenant.missions)):
             return False
             
-        print("\nContraintes n°5 : Respect de la compétence de toutes les missions")
+        # print("\nContraintes n°4 : Respect de la compétence de toutes les missions")
         if(not Contraintes.verifCompetenceInter(intervenant)):
             return False
 
-        print("\nContraintes n°6 : Respect de la non superposition des missions")
+        # print("\nContraintes n°5 : Respect de la non superposition des missions")
         if(not Contraintes.verifNonSuperpoMiss(intervenant.missions)):
             return False
         

@@ -1,3 +1,5 @@
+# Ce fichier contient les constantes du projet
+
 from enum import Enum
 
 JOUR_DE_LA_SEMAINE = Enum("JOUR_DE_LA_SEMAINE", ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"])
