@@ -116,7 +116,7 @@ def testPrint():
     intervenants, nombreIntervenants = lectureIntervenant()[0], lectureIntervenant()[1]
     for jour in JOUR_DE_LA_SEMAINE:
         for mission in missions[jour]:
-            #Mission.printMission(mission)
+            Mission.printMission(mission)
             print(mission.distance[0])
             i = 0
     for intervenant in intervenants:
