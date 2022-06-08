@@ -4,33 +4,28 @@ from Constants import *
 from Intervenant import Intervenant
 
 
-
-
-def lectureMission():
-    fileMission = open('../include/45-4/Missions.csv', 'r')
-    fileDistance = open('../include/45-4/Distances.csv', 'r')
+# Génère une liste de missions + les distances du centre SESSAD à partir d'un fichier mission csv et un fichier distance csv 
+def lectureMission(nomFichierMission, nomFichierDistance):
+    fileMission = open(nomFichierMission, 'r')
+    fileDistance = open(nomFichierDistance, 'r')
     fichierMission = csv.reader(fileMission)
     fichierDistance = csv.reader(fileDistance)
-    NombreMission = 0
     distances = []
-    missionsParJour = {
-        JOUR_DE_LA_SEMAINE.Lundi: [],
-        JOUR_DE_LA_SEMAINE.Mardi: [],
-        JOUR_DE_LA_SEMAINE.Mercredi: [],
-        JOUR_DE_LA_SEMAINE.Jeudi: [],
-        JOUR_DE_LA_SEMAINE.Vendredi: []
-    }
+    missions = []
+    
     #Récupère la distance
     for ligne in fichierDistance:
-        distances.append(ligne)
+        distanceLigne = []
+        for i in range(len(ligne)):
+            distanceLigne.append(float(ligne[i]))
+        distances.append(distanceLigne)
 
     for ligne in fichierMission:
         #id
-        NombreMission += 1
         id = int(ligne[0])-1
 
         #Jour de la semaine
-        jourDeLaSemaineInt = ligne[1]
+        jourDeLaSemaineInt = int(ligne[1])
         if jourDeLaSemaineInt == 1:
             jourDeLaSemaine = JOUR_DE_LA_SEMAINE.Lundi
         elif jourDeLaSemaineInt == 2:
@@ -64,20 +59,17 @@ def lectureMission():
         else:
             specialite = SPECIALITE.Musique
 
-
-        missionsParJour[jourDeLaSemaine].append(Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence, distances[NombreMission]))
+        missions.append(Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence, distances[id + 1]))
     fileMission.close()
-    return missionsParJour, NombreMission
+    return missions, distances[0]
 
-#fonction qui lit le fichier Intervenant.csv
-def lectureIntervenant():
+# Génère une liste d'intervenant à partir d'un fichier intervenant csv
+def lectureIntervenant(nomFichierIntervenant):
     #lecture du fichier Intervenant
-    fileIntervenant = open('../include/45-4/Intervenants.csv', 'r')
+    fileIntervenant = open(nomFichierIntervenant, 'r')
     fichierIntervenant = csv.reader(fileIntervenant)
     intervenants = []
-    NombreIntervenants = 0
     for ligne in fichierIntervenant:
-        NombreIntervenants += 1
         #ID de l'intervenant
         id = int(ligne[0])-1
         #compétence de l'intervenant
@@ -107,20 +99,6 @@ def lectureIntervenant():
             quotaTravail = QUOTA_DE_TRAVAIL.TempsPlein
 
         intervenants.append(Intervenant(id, specialite, competence, quotaTravail))
+        
     fileIntervenant.close()
-    return intervenants, NombreIntervenants
-
-
-def testPrint():
-    missions, nombreMission = lectureMission()[0], lectureMission()[1]
-    intervenants, nombreIntervenants = lectureIntervenant()[0], lectureIntervenant()[1]
-    for jour in JOUR_DE_LA_SEMAINE:
-        for mission in missions[jour]:
-            Mission.printMission(mission)
-            print(mission.distance[0])
-            i = 0
-    for intervenant in intervenants:
-        Intervenant.printIntervenant(intervenant)
-
-
-testPrint()
+    return intervenants

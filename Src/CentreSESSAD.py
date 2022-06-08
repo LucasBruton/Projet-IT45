@@ -21,15 +21,20 @@ class CentreSESSAD:
         self.intervenants = intervenants
         self.missions = missions
         self.distances = distances
+        # self.printSolution()
     
     # Attribue à chaque mission un intervenant
     def attributionMissions(self):
+        self.missions.sort(key=sortMissionsParHoraire) 
         testAttribution = True   
         for mission in self.missions:
             testAttribution = self.attributionMission(mission)
             if(not testAttribution):
+                for mission in self.missions:
+                    mission.printMission()
+                self.printSolution()
                 return False
-                
+        self.missions.sort(key=sortMissionsParId)        
         return True
     
     """ 
@@ -39,7 +44,7 @@ class CentreSESSAD:
     """
     def testContraintesHard(self):
         for intervenant in self.intervenants:
-            if(not Contraintes.verifAllContraintes(intervenant)):
+            if(not Contraintes.verifAllContraintesHard(intervenant)):
                 return False
         
         return True
@@ -57,7 +62,7 @@ class CentreSESSAD:
             intervenant = listIntervenants.pop(random.randint(0, len(listIntervenants) - 1)) 
             mission.intervenant = intervenant
             intervenant.setMission(mission)
-            testReussi = Contraintes.verifAllContraintes(intervenant)
+            testReussi = Contraintes.verifAllContraintesHard(intervenant)
             
             if(not testReussi):
                 mission.intervenant = None
@@ -65,13 +70,16 @@ class CentreSESSAD:
                 
         return testReussi
             
-            
+    # print les données du centre SESSAD        
     def printSolution(self):
         for intervenant in self.intervenants:
             intervenant.printIntervenant() 
         
 
 # Cette fonction permet de trier le tableau des missions d'un jour par heure de début
-def sortMissions(mission):
-    return mission.heureDebut
-        
+def sortMissionsParHoraire(mission):
+    return mission.heureDebut + mission.minuteDebut/60
+
+# Cette fonction permet de trier le tableau des missions d'un jour par heure de début
+def sortMissionsParId(mission):
+    return mission.id     

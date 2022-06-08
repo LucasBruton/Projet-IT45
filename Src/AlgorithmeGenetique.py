@@ -8,76 +8,26 @@ import random, math
 from Mission import Mission
 from Intervenant import Intervenant
 from Contraintes import Contraintes
+from LireCSV import *
 
 """
 Cette classe est utilisée pour lancer l'algorithme génétique du projet
 """
 class AlgorithmeGenetique:
     # Constructeur de la classe
-    def __init__(self, nbrGeneration: int, nbrMissions: int, nbrIntervenant: int, taillePopulation: int, tauxCroisement: float, coefContraintesSoft: float, tauxMutation: float, penalite: int):
+    def __init__(self, nbrGeneration, fichierMissions, fichierDistances, fichierIntervenants, taillePopulation: int, penaliteContraintesSoft: float, tauxImpactMutation: float, tauxMutation: float):
         self.nbrGeneration = nbrGeneration
-        self.nbrMissions = nbrMissions
-        self.nbrIntervenant = nbrIntervenant
         self.taillePopulation = taillePopulation
-        self.tauxCroisement = tauxCroisement
-        self.coefContraintesSoft = coefContraintesSoft
+        self.penaliteContraintesSoft = penaliteContraintesSoft
+        self.tauxImpactMutation = tauxImpactMutation
         self.tauxMutation = tauxMutation
-        self.penalite = penalite
-        self.missions = []
-        self.individus = []
-        self.intervenants = []
-        self.generateMissionsAndIntervenants()
-        self.distancesCentreSESSAD = self.generateDistancesCentreSESSAD()
-        
-    def generateMissionsAndIntervenants(self):
-        self.intervenants = []
-        for i in range(self.nbrIntervenant):
-            self.intervenants.append(self.generateIntervenant(i))
-            
-        self.missions = []
-        for i in range(self.nbrMissions):
-            self.missions.append(self.generateMission(i))
-        
-    # Génère une mission    
-    def generateMission(self, id: int):
-        jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
-        heureDebut = random.randint(6, 17)
-        minuteDebut = random.randint(0, 59)
-        heureFin = heureDebut + random.randint(1, 4)
-        minuteFin = random.randint(0, 59)
-        if(heureFin > 18):
-            heureFin = 18
-        specialite = SPECIALITE(random.randint(1, 5))
-        competence = COMPETENCE(random.randint(1, 2))
-        distances = self.generateDistancesMissions(id)
-        
-        return Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence, distances)
-
-    # Génère un intervenant
-    def generateIntervenant(self, id):
-        specialite = SPECIALITE(random.randint(1, 5))
-        competence = COMPETENCE(random.randint(1, 2))
-        quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
-        return Intervenant(id, specialite, competence, quotaTravail)
-        
-    def generateDistancesCentreSESSAD(self):
-        distances = [0]
-        for i in range(self.nbrMissions):
-            distances.append(random.randrange(0, 15000))
-        
-        return distances
-
-    def generateDistancesMissions(self, idMission):
-        distances = []
-        for i in range(self.nbrMissions + 1):
-            if((idMission + 1) == i):
-                distances.append(0)
-            else:
-                distances.append(random.randrange(0, 15000))
-        
-        return distances
-
-            
+        self.missions, self.distancesCentreSESSAD = lectureMission(fichierMissions, fichierDistances)[0], lectureMission(fichierMissions, fichierDistances)[1]
+        self.intervenants = lectureIntervenant(fichierIntervenants)
+        self.individus = []   
+        for mission in self.missions:
+            mission.printMission()
+        for intervenant in self.intervenants:
+            intervenant.printIntervenant()   
         
     # Cette fonction lance l'algorithme
     def lancerAlgo(self):
@@ -134,7 +84,7 @@ class AlgorithmeGenetique:
     """
     def fonctionObjectif2(self):
         for i in range(len(self.individus)):
-           self.individus[i].calculFitnessObjectif2(self.nbrMissions)
+           self.individus[i].calculFitnessObjectif2(len(self.missions))
             
     """ 
     Calcul les fitness detous les individus en fonction: 
@@ -229,10 +179,10 @@ class AlgorithmeGenetique:
         
     """
     Tente de modifier les intervenants d'un certain nombre missions.
-    Le nombre de missions affectées dépend de self.tauxCroisement
+    Le nombre de missions affectées dépend de self.tauxImpactMutation
     """
     def mutationChangementIntervenantMission(self, enfant):
-        nombreChangements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement)
+        nombreChangements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxImpactMutation)
         missionsEnfant = copy.copy(enfant.centreSESSAD.missions)
         for i in range(nombreChangements):
             randomMission = missionsEnfant[random.randint(0, len(missionsEnfant) - 1)]
@@ -245,7 +195,7 @@ class AlgorithmeGenetique:
                 randomIntervenant = listIntervenants.pop(random.randint(0, len(listIntervenants) - 1)) 
                 randomMission.intervenant = randomIntervenant
                 randomIntervenant.setMission(randomMission)
-                testMutationReussi = Contraintes.verifAllContraintes(randomIntervenant)
+                testMutationReussi = Contraintes.verifAllContraintesHard(randomIntervenant)
                 
                 if(not testMutationReussi):
                     randomIntervenant.intervenant = None
@@ -258,10 +208,10 @@ class AlgorithmeGenetique:
     
     """
     Tente de modifier croiser les intervenants entre 2 missions
-    Le nombre de missions affectées dépend de self.tauxCroisement
+    Le nombre de missions affectées dépend de self.tauxImpactMutation
     """ 
     def mutationCroisements(self, enfant):
-        nombreCroisements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement / 2)
+        nombreCroisements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxImpactMutation / 2)
         missionsEnfant = copy.copy(enfant.centreSESSAD.missions)
         for i in range(nombreCroisements):
             randomMission1 = missionsEnfant[random.randint(0, len(missionsEnfant) - 1)]
@@ -282,8 +232,8 @@ class AlgorithmeGenetique:
             previousIntervenantMission1.removeMission(randomMission1)
             previousIntervenantMission2.removeMission(randomMission2)
             
-            if(not Contraintes.verifAllContraintes(previousIntervenantMission1) 
-               or not Contraintes.verifAllContraintes(previousIntervenantMission2)):
+            if(not Contraintes.verifAllContraintesHard(previousIntervenantMission1) 
+               or not Contraintes.verifAllContraintesHard(previousIntervenantMission2)):
                 randomMission1.intervenant = previousIntervenantMission1
                 randomMission2.intervenant = previousIntervenantMission2
                 previousIntervenantMission1.setMission(randomMission1)
@@ -308,7 +258,7 @@ class AlgorithmeGenetique:
     # Calcul le fitness des enfants en fonction de la 2e fonction objective
     def fitnessEnfantFonctionObjectif2(self, enfants):            
         for i in range(len(enfants)):
-           enfants[i].calculFitnessObjectif2(self.nbrMissions)
+           enfants[i].calculFitnessObjectif2(len(self.missions))
     
     # Calcul le fitness des enfants en fonction de la 3e fonction objective
     def fitnessEnfantFonctionObjectif3(self, enfants):            
