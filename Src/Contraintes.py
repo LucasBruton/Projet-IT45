@@ -115,7 +115,7 @@ class Contraintes:
             missionsDuJour = intervenant.missions[jour]
             for i in range(1, len(missionsDuJour)):
                 tempsEntreMission = 0
-                tempsEntreMission = missionsDuJour[i].distance[missionsDuJour[i - 1].id] / VITESSE_PAR_HEURE
+                tempsEntreMission = missionsDuJour[i].distances[missionsDuJour[i - 1].id + 1] / VITESSE_PAR_HEURE
                 nombreHeureTravaille += (missionsDuJour[i].heureFin * 60 + missionsDuJour[i].minuteFin -
                                          missionsDuJour[i].heureDebut * 60 + missionsDuJour[i].minuteDebut) / 60 \
                                         + tempsEntreMission
@@ -150,8 +150,8 @@ class Contraintes:
                 heureFinDernieremission = missionsDuJour[len(missionsDuJour) - 1].heureFin + missionsDuJour[
                     len(missionsDuJour) - 1].minuteFin/60
                 heureDebutPremieremission = (missionsDuJour[0].heureDebut + missionsDuJour[0].minuteDebut/60)
-                tempsEntreSessadMission0 = missionsDuJour[0].distance[missionsDuJour[1].id] / VITESSE_PAR_HEURE
-                tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distance[missionsDuJour[1].id] / VITESSE_PAR_HEURE
+                tempsEntreSessadMission0 = missionsDuJour[0].distances[missionsDuJour[1].id + 1] / VITESSE_PAR_HEURE
+                tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distances[missionsDuJour[1].id + 1] / VITESSE_PAR_HEURE
                 amplitude = ((heureFinDernieremission + tempsEntreSessadDerniereMission) - (heureDebutPremieremission - tempsEntreSessadMission0))
                 if (amplitude > 12):
                     print("Amplitude dépassé jour", jour, amplitude)
@@ -161,25 +161,24 @@ class Contraintes:
 
 
     # Vérifie toutes les contraintes hard pour un intervenant
-    def verifAllContraintes(intervenant):
+    def verifAllContraintesHard(intervenant):
         # print("\nContraintes n°1 : Respect du quota de travail :")
         if(not Contraintes.verifHeureMaxi(intervenant)):
             return False
         
-        # print("\nContraintes n°2 : Respect du quota de travail")
-        if(not Contraintes.verifHeureMaxi(intervenant)):
-            return False
-        
-        # print("\nContraintes n°3 : Respect de l'amplitude de toutes les journées")
+        # print("\nContraintes n°2 : Respect de l'amplitude de toutes les journées")
         if(not Contraintes.verifAmpliJour(intervenant.missions)):
             return False
             
-        # print("\nContraintes n°4 : Respect de la compétence de toutes les missions")
+        # print("\nContraintes n°3 : Respect de la compétence de toutes les missions")
         if(not Contraintes.verifCompetenceInter(intervenant)):
             return False
 
-        # print("\nContraintes n°5 : Respect de la non superposition des missions")
+        # print("\nContraintes n°4 : Respect de la non superposition des missions")
         if(not Contraintes.verifNonSuperpoMiss(intervenant.missions)):
+            return False
+        
+        if(not Contraintes.verifTempsDeplacement(intervenant)):
             return False
         
         return True
