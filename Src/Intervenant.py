@@ -47,7 +47,7 @@ class Intervenant:
                 mission.printMission()
 
 
-# Cette fonction permet de trier le tableau des missions d'un jour par horaire
+# Cette fonction permet de trier le tableau des missions d'un jour par horaire de début
 def sortMissionsParHoraire(mission):
-    return mission.heureDebut
+    return mission.heureDebut + mission.minuteDebut / 60
   

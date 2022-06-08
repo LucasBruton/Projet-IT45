@@ -122,8 +122,7 @@ class AlgorithmeGenetique:
     
     """ 
     Calcul les fitness de tous les individus en fonction: 
-    L’équité et l’égalité entre les employés en harmonisant la charge de travail et la distance
-    parcourue
+    L’équité et l’égalité entre les employés en harmonisant la charge de travail et la distance parcourue
     """
     def fonctionObjectif1(self):
         for i in range(len(self.individus)):
@@ -139,11 +138,11 @@ class AlgorithmeGenetique:
             
     """ 
     Calcul les fitness detous les individus en fonction: 
-    Minimiser le nombre d'heures non travaillées et d’heures supplémentaires et la distance
-    parcourue
+    Minimiser le nombre d'heures non travaillées et d’heures supplémentaires et la distance parcourue
     """         
     def fonctionObjectif3(self):
-        pass
+        for i in range(len(self.individus)):
+           self.individus[i].calculFitnessObjectif3()
     
     """ 
     Calcul une probabilité pour chaque individu en fonction de leur fitness
@@ -229,7 +228,7 @@ class AlgorithmeGenetique:
         return enfants
         
     """
-    Tente de modifier les intervenants de missions.
+    Tente de modifier les intervenants d'un certain nombre missions.
     Le nombre de missions affectées dépend de self.tauxCroisement
     """
     def mutationChangementIntervenantMission(self, enfant):
@@ -314,7 +313,7 @@ class AlgorithmeGenetique:
     # Calcul le fitness des enfants en fonction de la 3e fonction objective
     def fitnessEnfantFonctionObjectif3(self, enfants):            
         for i in range(len(enfants)):
-           pass  
+           enfants[i].calculFitnessObjectif3()   
     
     # Créée une nouvelle génération à partir de la génération précédente et des enfants créés
     def creationNouvelleGeneration(self, enfants):

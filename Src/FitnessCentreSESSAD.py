@@ -24,6 +24,7 @@ class FitnessCentreSESSAD:
     def calculFitnessObjectif1(self):
         zeta = 100 / (10 * len(self.centreSESSAD.intervenants))
         
+        # Calcul gamma
         gamma = 0
         for i in range(len(self.centreSESSAD.intervenants)):
             if(self.centreSESSAD.intervenants[i].quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
@@ -33,12 +34,14 @@ class FitnessCentreSESSAD:
         gamma /= len(self.centreSESSAD.intervenants)
         gamma = 100 / gamma
         
+        # Calcul kappa
         kappa = 0
         for mission in self.centreSESSAD.missions:
             kappa += mission.distances[0] + self.centreSESSAD.distances[mission.id + 1]
         kappa /= len(self.centreSESSAD.intervenants)
         kappa = 100 / kappa
         
+        # Calcul des heures non travaillées
         wastedHours = []
         for i in range(len(self.centreSESSAD.intervenants)):
             for missionsDuJour in self.centreSESSAD.intervenants[i].missions:
@@ -50,16 +53,17 @@ class FitnessCentreSESSAD:
                 if(self.centreSESSAD.intervenants[i].quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein): 
                     if(heuresTravailleParJour < 8):
                         wastedHours.append(8 - heuresTravailleParJour)
+                    else:
+                        wastedHours.append(0)
                 elif(self.centreSESSAD.intervenants[i].quotaTravail == QUOTA_DE_TRAVAIL.TempsPartiel):
                     if(heuresTravailleParJour < 6):
                         wastedHours.append(6 - heuresTravailleParJour)
+                    else:
+                        wastedHours.append(0)
+        # Ecart types des heures non travaillées
+        ecartTypeWastedHours = self.calculEcartType(wastedHours)
         
-        ecartTypeWastedHours = 0
-        if(len(wastedHours) > 0):
-            ecartTypeWastedHours = self.calculEcartType(wastedHours)
-        
-        
-        
+        # Calcul des heures sup
         heuresSup = []
         for i in range(len(self.centreSESSAD.intervenants)):
             for missionsDuJour in self.centreSESSAD.intervenants[i].missions:
@@ -71,27 +75,31 @@ class FitnessCentreSESSAD:
                 if(self.centreSESSAD.intervenants[i].quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein): 
                     if(heuresTravailleParJour > 8):
                         heuresSup.append(heuresTravailleParJour - 8)
+                    else:
+                        heuresSup.append(0)
                 elif(self.centreSESSAD.intervenants[i].quotaTravail == QUOTA_DE_TRAVAIL.TempsPartiel):
                     if(heuresTravailleParJour > 6):
                         heuresSup.append(heuresTravailleParJour - 6)
-                        
-        ecartTypeHeuresSup = 0
-        if(len(heuresSup) > 0):
-            ecartTypeHeuresSup = self.calculEcartType(heuresSup)
+                    else:
+                        heuresSup.append(0)
+        # Ecart type des heures sup            
+        ecartTypeHeuresSup = self.calculEcartType(heuresSup)
         
+        # Calcul des distances parcourus par les intervants  
         distancesIntervenants = []
         for i in range(len(self.centreSESSAD.intervenants)):
+            distanceIntervenant = 0
             for missionsDuJour in self.centreSESSAD.intervenants[i].missions:
                 distanceJour = 0
                 for mission in self.centreSESSAD.intervenants[i].missions[missionsDuJour]:
                     distanceJour += mission.distances[mission.id - 1]
                 distanceJour += mission.distances[0]
-                distancesIntervenants.append(distanceJour)
-                
-        ecartTypeDistancesIntervenants = 0
-        if(len(distancesIntervenants) > 0):
-            ecartTypeDistancesIntervenants = self.calculEcartType(distancesIntervenants)
+                distanceIntervenant += distanceJour
+            distancesIntervenants.append(distanceIntervenant)
+        # Ecart type des distances parcourus par les intervants         
+        ecartTypeDistancesIntervenants = self.calculEcartType(distancesIntervenants)
         
+        # Calcul Fitness
         self.fitness = (zeta * ecartTypeWastedHours + gamma * ecartTypeHeuresSup + kappa * ecartTypeDistancesIntervenants) / 3
         
     
@@ -103,6 +111,47 @@ class FitnessCentreSESSAD:
                 self.fitness += 1
         self.fitness *= (100/nbMissions)
     
+    # Calcul le fitness du centreSESSAD en fonction de la 3e fonction objective
+    def calculFitnessObjectif3(self): 
+        beta = 100/45
+         
+        kappa = 0
+        for mission in self.centreSESSAD.missions:
+            kappa += mission.distances[0] + self.centreSESSAD.distances[mission.id + 1]
+        kappa /= len(self.centreSESSAD.intervenants)
+        kappa = 100 / kappa
+        
+        sumWoh = 0
+        for i in range(len(self.centreSESSAD.intervenants)):
+            for missionsDuJour in self.centreSESSAD.intervenants[i].missions:
+                heuresTravailleParJour = 0
+                for mission in self.centreSESSAD.intervenants[i].missions[missionsDuJour]:
+                    heuresTravailleParJour += (mission.heureFin + mission.minuteFin/60) - (mission.heureDebut + mission.minuteDebut/60)
+                    heuresTravailleParJour += mission.distances[mission.id - 1] / VITESSE_PAR_HEURE
+                heuresTravailleParJour += mission.distances[0] / VITESSE_PAR_HEURE
+                if(self.centreSESSAD.intervenants[i].quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein): 
+                        sumWoh += abs(8 - heuresTravailleParJour)
+                        
+                elif(self.centreSESSAD.intervenants[i].quotaTravail == QUOTA_DE_TRAVAIL.TempsPartiel):
+                    sumWoh += abs(8 - heuresTravailleParJour)
+        
+        distanceMoyenne = 0
+        distanceMax = 0
+        for i in range(len(self.centreSESSAD.intervenants)):
+            for missionsDuJour in self.centreSESSAD.intervenants[i].missions:
+                distanceJour = 0
+                for mission in self.centreSESSAD.intervenants[i].missions[missionsDuJour]:
+                    distanceJour += mission.distances[mission.id - 1]
+                distanceJour += mission.distances[0]
+                if(distanceMax < distanceJour):
+                    distancsMax = distanceJour
+                distanceMoyenne += distanceJour
+        distanceMoyenne /= len(self.centreSESSAD.intervenants)
+        
+        
+        self.fitness = (beta * sumWoh + kappa * distanceMoyenne + kappa * distanceMax) / 3
+
+        
     # Calcul la probabilité qu'un individu soit sélectionné en fonction de son fitness
     def calculProba(self, sommeUnSurFi):
         self.proba = (1/self.fitness)/sommeUnSurFi
