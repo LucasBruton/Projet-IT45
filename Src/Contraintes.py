@@ -4,7 +4,7 @@
 
 #import
 from Mission import *
-from Constants import COMPETENCE, SPECIALITE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVAIL
+from Constants import *
 
 
 # Constraintes du projet
@@ -33,7 +33,8 @@ class Contraintes:
                 """Vérification que l'heure de fin d'une mission et plus grand ou égal à l'heure de début de la
                         prochaine mission de la journée alors l'intervenant effectue pls missions à la fois"""
                 if(iMission < len(missionsDuJour)-1):
-                    if mission.heureFin >= missionsDuJour[iMission+1].heureDebut:
+                    if ((mission.heureFin*60 + mission.minuteFin) >= (missionsDuJour[iMission+1].heureDebut*60
+                                                                      +missionsDuJour[iMission+1].minuteDebut)):
                         return False
                 iMission +=1
         return True
@@ -46,30 +47,23 @@ class Contraintes:
             missionsDuJour = missionIntervenant[jour]
             #pour chaque mission dans les missions de l'intervenant
             for mission in missionsDuJour:
-                dureeMission = mission.heureFin - mission.heureDebut
+                MinDebutMiss = mission.heureDebut*60+mission.minuteDebut
+                MinFinMiss =mission.heureFin*60+mission.minuteFin
+                #Si une mission commence entre 12 et 14h et que ce n'est pas la première mission
+                if (720 <= MinDebutMiss <= 840 and i !=0):
+                    # Si la mission d'avant est entre 12 et 14h
+                    if(720 <= missionsDuJour[i - 1].heureFin*60+missionsDuJour[i - 1].minuteFin <= 840):
+                        """Si la différence entre l'heure début de la mission et l'heure de fin de celle d'avant
+                        est inférieur à 1h(60 minutes)"""
+                        if(MinDebutMiss - missionsDuJour[i-1].heureFin*60+missionsDuJour[i-1].minuteFin) < 60:
+                            return False
 
-                """Si une mission commence à 13h, il faut vérifier que la mission d'avant ne se termine pas à 13h
-                vérification effectué si les deux missions sont effectuées le même jour
-                 verification que l'heure de fin de la mission d'avant est inférieure à 13h"""
-                if(mission.heureDebut == 13 and i !=0):     #Si ce n'est pas le première mission
-                    if(mission.jourDeLaSemaine == missionsDuJour[i-1].jourDeLaSemaine \
-                            and missionsDuJour[i-1].heureFin >= 13):
-                        # print("Probleme avec une mission:", mission.id)
-                        return False
-
-                """Si une mission termine à 13h, il faut vérifier que la prochaine ne commence pas à 13h
-                vérification effectué si les deux missions sont effectuées le même jour
-                verification que l'heure de fin de la mission d'avant est inférieure à 13h"""
-                if (mission.heureFin == 13 and i < len(missionsDuJour)-1):
-                    if(mission.jourDeLaSemaine == missionsDuJour[i + 1].jourDeLaSemaine \
-                            and missionsDuJour[i + 1].heureDebut <= 13):
-                        # print("Probleme avec une mission:", mission.id)
-                        return False
-                """Si une mission commence entre 10h et 12h et que la duree de la mission n'est inférieure à la 
-                 difference entre l'heure de fin max de la pause repas et l'heure de debut de la mission"""
-                if (mission.heureDebut >= 10 and mission.heureDebut <= 12 and not(14-mission.heureDebut > dureeMission)):
-                    # print("Probleme avec une mission:", mission.id)
+                if (720<MinDebutMiss and MinFinMiss > 840):
                     return False
+                #Si l'heure de debut ou l'heure de fin est entre 12h et 14h
+                if ((720 <= MinDebutMiss <= 840) or (720 <= MinFinMiss <= 840)):
+                    if(840-MinFinMiss < 60 or MinDebutMiss-720 < 60):
+                        return False
                 i+=1
         return True
 
@@ -80,7 +74,7 @@ class Contraintes:
         for jour in JOUR_DE_LA_SEMAINE:
             nombreHeureTravaille = 0
             for mission in intervenant.missions[jour]:
-                nombreHeureTravaille += (mission.heureFin - mission.heureDebut)
+                nombreHeureTravaille += (mission.heureFin*60+mission.minuteFin - mission.heureDebut*60+mission.minuteDebut)/60
             if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
                 if(nombreHeureTravaille > 10):
                     # print("Intervenant", intervenant.id, jour, "False")
@@ -97,10 +91,6 @@ class Contraintes:
                     # print("Intervenant ", intervenant.id, jour, "True")
                     return True
 
-
-    def verifLimHeureSupp(self):
-        pass
-
     """Fonction permettant de vérifier une aplitude de 12h pour chaque intervenant"""
     def verifAmpliJour(missionIntervenant):
         for jour in JOUR_DE_LA_SEMAINE:
@@ -110,15 +100,64 @@ class Contraintes:
             moins l'heure de début de la première mission de la journée"""
             #S'il y a au moins une mission dans la journée
             if(len(missionsDuJour) > 0):
-                amplitude = missionsDuJour[len(missionsDuJour)-1].heureFin - missionsDuJour[0].heureDebut
+                amplitude = ((missionsDuJour[len(missionsDuJour)-1].heureFin*60 + missionsDuJour[len(missionsDuJour)-1].minuteFin)/60\
+                            - (missionsDuJour[0].heureDebut*60 + missionsDuJour[0].minuteDebut)/60)
                 if(amplitude > 12):
                     # print("Amplitude dépassé jour", jour, amplitude)
                     return False
         return True
             
-            
-    def verifTempsDeplacement(self):
-        pass
+    #Verification du temps de déplacement, il va vérifier la distance entre la mission actuel et la mission précédente
+    def verifTempsDeplacement(intervenant):
+        for jour in JOUR_DE_LA_SEMAINE:
+            iMission = 0
+            nombreHeureTravaille = 0
+            missionsDuJour = intervenant.missions[jour]
+            for i in range(1, len(missionsDuJour)):
+                tempsEntreMission = 0
+                tempsEntreMission = missionsDuJour[i].distance[missionsDuJour[i - 1].id] / VITESSE_PAR_HEURE
+                nombreHeureTravaille += (missionsDuJour[i].heureFin * 60 + missionsDuJour[i].minuteFin -
+                                         missionsDuJour[i].heureDebut * 60 + missionsDuJour[i].minuteDebut) / 60 \
+                                        + tempsEntreMission
+
+
+                #vérification du temps entre 2 missions
+                if ((missionsDuJour[i].heureDebut*60+missionsDuJour[i].minuteDebut - tempsEntreMission*60) <
+                        (missionsDuJour[i-1].heureFin * 60 + missionsDuJour[i-1].minuteFin)):
+                    return False
+
+                #Vérification du quota de travail
+                if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
+                    if (nombreHeureTravaille > 9):
+                        print("Intervenant", intervenant.id, jour, "False")
+                        return False
+                    else:
+                        print("Intervenant ", intervenant.id, jour, "True")
+                        return True
+
+                else:
+                    if (nombreHeureTravaille > 7):
+                        print("Intervenant ", intervenant.id, jour, "False")
+                        return False
+                    else:
+                        print("Intervenant ", intervenant.id, jour, "True")
+                        return True
+
+            #Vérification de l'amplitude
+            # S'il y a au moins une mission dans la journée
+            if (len(missionsDuJour) > 0):
+                #Rajout de la disntance entre le centre SESSAD(i = 0) et la première mission(missionsDuJour[1].id)
+                heureFinDernieremission = missionsDuJour[len(missionsDuJour) - 1].heureFin + missionsDuJour[
+                    len(missionsDuJour) - 1].minuteFin/60
+                heureDebutPremieremission = (missionsDuJour[0].heureDebut + missionsDuJour[0].minuteDebut/60)
+                tempsEntreSessadMission0 = missionsDuJour[0].distance[missionsDuJour[1].id] / VITESSE_PAR_HEURE
+                tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distance[missionsDuJour[1].id] / VITESSE_PAR_HEURE
+                amplitude = ((heureFinDernieremission + tempsEntreSessadDerniereMission) - (heureDebutPremieremission - tempsEntreSessadMission0))
+                if (amplitude > 12):
+                    print("Amplitude dépassé jour", jour, amplitude)
+                    return False
+
+
 
 
     # Vérifie toutes les contraintes hard pour un intervenant
