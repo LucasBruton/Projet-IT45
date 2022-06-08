@@ -13,14 +13,14 @@ La classe génère les missions et les intervenants d'une solution.
 Un centre est caractérisé par:
 - une liste d'intervenants
 - des missions triées par jour de la semaine
+- des distances par rapport aux autres missions
 """
 class CentreSESSAD:
     # Constructeur de la classe
-    def __init__(self, missions, intervenants):
-        self.posX = 0
-        self.posY = 0
+    def __init__(self, missions, intervenants, distances):
         self.intervenants = intervenants
         self.missions = missions
+        self.distances = distances
     
     # Attribue à chaque mission un intervenant
     def attributionMissions(self):

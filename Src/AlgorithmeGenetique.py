@@ -27,6 +27,7 @@ class AlgorithmeGenetique:
         self.individus = []
         self.intervenants = []
         self.generateMissionsAndIntervenants()
+        self.distancesCentreSESSAD = self.generateDistancesCentreSESSAD()
         
     def generateMissionsAndIntervenants(self):
         self.intervenants = []
@@ -40,16 +41,17 @@ class AlgorithmeGenetique:
     # Génère une mission    
     def generateMission(self, id: int):
         jourDeLaSemaine = JOUR_DE_LA_SEMAINE(random.randint(1, 5))
-        horaireDebut = random.randint(6, 17)
-        horaireFin = horaireDebut + random.randint(1, 4)
-        if(horaireFin > 18):
-            horaireFin = 18
+        heureDebut = random.randint(6, 17)
+        minuteDebut = random.randint(0, 59)
+        heureFin = heureDebut + random.randint(1, 4)
+        minuteFin = random.randint(0, 59)
+        if(heureFin > 18):
+            heureFin = 18
         specialite = SPECIALITE(random.randint(1, 5))
         competence = COMPETENCE(random.randint(1, 2))
-        posX = random.randint(-80, 80)
-        posY = random.randint(-80, 80)
+        distances = self.generateDistancesMissions(id)
         
-        return Mission(id, jourDeLaSemaine, horaireDebut, horaireFin, posX, posY, specialite, competence)
+        return Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence, distances)
 
     # Génère un intervenant
     def generateIntervenant(self, id):
@@ -58,17 +60,36 @@ class AlgorithmeGenetique:
         quotaTravail = QUOTA_DE_TRAVAIL(random.randint(1, 2))
         return Intervenant(id, specialite, competence, quotaTravail)
         
+    def generateDistancesCentreSESSAD(self):
+        distances = [0]
+        for i in range(self.nbrMissions):
+            distances.append(random.randrange(0, 15000))
+        
+        return distances
+
+    def generateDistancesMissions(self, idMission):
+        distances = []
+        for i in range(self.nbrMissions + 1):
+            if((idMission + 1) == i):
+                distances.append(0)
+            else:
+                distances.append(random.randrange(0, 15000))
+        
+        return distances
+
+            
+        
     # Cette fonction lance l'algorithme
     def lancerAlgo(self):
         self.creationIndividus()
-        self.evaluationPopulation(2)
+        self.evaluationPopulation(1)
         for i in range(self.nbrGeneration):
             if(self.individus[0].fitness == 0):
                 break
             self.calculProbaIndividus()
             enfants = self.croisementParents()
             self.mutationEnfants(enfants)
-            self.evaluationEnfants(enfants, 2)
+            self.evaluationEnfants(enfants, 1)
             self.creationNouvelleGeneration(enfants)
         self.individus = self.individus[0: math.ceil(len(self.individus)/2)]  
         self.evaluationPopulation(2)
@@ -80,10 +101,9 @@ class AlgorithmeGenetique:
     # Cette fonction crée la 1e génération d'indivdus
     def creationIndividus(self):
         for i in range(self.taillePopulation):
-            fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(copy.deepcopy(self.missions), copy.deepcopy(self.intervenants)))
+            fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(copy.deepcopy(self.missions), copy.deepcopy(self.intervenants), self.distancesCentreSESSAD))
             while(not fitnessCentreSESSAD.centreSESSAD.attributionMissions()):
-                # self.generateMissionsAndIntervenants()
-                fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(copy.deepcopy(self.missions), copy.deepcopy(self.intervenants)))
+                fitnessCentreSESSAD = FitnessCentreSESSAD(CentreSESSAD(copy.deepcopy(self.missions), copy.deepcopy(self.intervenants), self.distancesCentreSESSAD))
             self.individus.append(fitnessCentreSESSAD)
     
     # Evalue la population en fonction de numFonctionObjectif
@@ -98,15 +118,15 @@ class AlgorithmeGenetique:
         
         self.individus.sort(key=sortFitnessCentreSESSAD)
         for i in range(len(self.individus)):
-            print(self.individus[i].fitness)
+            print("Fitness: ", self.individus[i].fitness)
     
     """ 
     Calcul les fitness de tous les individus en fonction: 
-    L’équité et l’égalité entre les employés en harmonisant la charge de travail et la distance
-    parcourue
+    L’équité et l’égalité entre les employés en harmonisant la charge de travail et la distance parcourue
     """
     def fonctionObjectif1(self):
-        pass
+        for i in range(len(self.individus)):
+           self.individus[i].calculFitnessObjectif1()
     
     """ 
     Calcul les fitness detous les individus en fonction: 
@@ -118,11 +138,11 @@ class AlgorithmeGenetique:
             
     """ 
     Calcul les fitness detous les individus en fonction: 
-    Minimiser le nombre d'heures non travaillées et d’heures supplémentaires et la distance
-    parcourue
+    Minimiser le nombre d'heures non travaillées et d’heures supplémentaires et la distance parcourue
     """         
     def fonctionObjectif3(self):
-        pass
+        for i in range(len(self.individus)):
+           self.individus[i].calculFitnessObjectif3()
     
     """ 
     Calcul une probabilité pour chaque individu en fonction de leur fitness
@@ -135,7 +155,7 @@ class AlgorithmeGenetique:
         
         for i in range(self.taillePopulation):
            self.individus[i].calculProba(sommeUnsurFitness)
-           print(self.individus[i].proba)
+           print("Proba ", self.individus[i].proba)
         
     # Cette fonction croise les indivis pour créer des enfants
     def croisementParents(self):
@@ -163,6 +183,7 @@ class AlgorithmeGenetique:
         
         return self.individus[self.taillePopulation - 1]
     
+    # Génère deux centreSESSAD
     def generationEnfants(self, parent1, parent2):
         missionsParent1 = copy.deepcopy(parent1.centreSESSAD.missions)
         missionsParent2 = copy.deepcopy(parent2.centreSESSAD.missions)
@@ -191,8 +212,9 @@ class AlgorithmeGenetique:
             intervenantsEnfant2[missionsEnfant2[i].intervenant.id].setMission(missionsEnfant2[i])
             missionsEnfant2[i].intervenant = intervenantsEnfant2[missionsEnfant2[i].intervenant.id]
         
-        return [CentreSESSAD(missionsEnfant1, intervenantsEnfant1), CentreSESSAD(missionsEnfant2, intervenantsEnfant2)]
+        return [CentreSESSAD(missionsEnfant1, intervenantsEnfant1, self.distancesCentreSESSAD), CentreSESSAD(missionsEnfant2, intervenantsEnfant2, self.distancesCentreSESSAD)]
     
+    # Applique des mutations sur les enfants
     def mutationEnfants(self, enfants):
         enfantsMutation = copy.copy(enfants)
         nombreMutation = math.floor(len(enfants) * self.tauxMutation)
@@ -205,6 +227,10 @@ class AlgorithmeGenetique:
             enfantsMutation.remove(enfantAMuter)
         return enfants
         
+    """
+    Tente de modifier les intervenants d'un certain nombre missions.
+    Le nombre de missions affectées dépend de self.tauxCroisement
+    """
     def mutationChangementIntervenantMission(self, enfant):
         nombreChangements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement)
         missionsEnfant = copy.copy(enfant.centreSESSAD.missions)
@@ -229,8 +255,11 @@ class AlgorithmeGenetique:
                 randomMission.intervenant = previousIntervenant
     
             missionsEnfant.remove(randomMission)
-        
-        
+    
+    """
+    Tente de modifier croiser les intervenants entre 2 missions
+    Le nombre de missions affectées dépend de self.tauxCroisement
+    """ 
     def mutationCroisements(self, enfant):
         nombreCroisements = math.floor(len(enfant.centreSESSAD.missions) * self.tauxCroisement / 2)
         missionsEnfant = copy.copy(enfant.centreSESSAD.missions)
@@ -262,32 +291,37 @@ class AlgorithmeGenetique:
                 previousIntervenantMission1.removeMission(randomMission2)
                 previousIntervenantMission2.removeMission(randomMission1)
     
-    def evaluationEnfants(self, enfants, numFonctionObjectif: Number):
-        if(numFonctionObjectif == 1):
+    # Evalue les enfants en fonction de la fonction objective choisie
+    def evaluationEnfants(self, enfants, numFonctionObjective: Number):
+        if(numFonctionObjective == 1):
             self.fitnessEnfantFonctionObjectif1(enfants)
-        elif(numFonctionObjectif == 2):
+        elif(numFonctionObjective == 2):
             self.fitnessEnfantFonctionObjectif2(enfants)
-        elif(numFonctionObjectif == 3):
+        elif(numFonctionObjective == 3):
             self.fitnessEnfantFonctionObjectif3(enfants)
     
+    # Calcul le fitness des enfants en fonction de la 1e fonction objective
     def fitnessEnfantFonctionObjectif1(self, enfants):            
         for i in range(len(enfants)):
-           pass 
+           enfants[i].calculFitnessObjectif1() 
     
+    # Calcul le fitness des enfants en fonction de la 2e fonction objective
     def fitnessEnfantFonctionObjectif2(self, enfants):            
         for i in range(len(enfants)):
            enfants[i].calculFitnessObjectif2(self.nbrMissions)
     
+    # Calcul le fitness des enfants en fonction de la 3e fonction objective
     def fitnessEnfantFonctionObjectif3(self, enfants):            
         for i in range(len(enfants)):
-           pass  
+           enfants[i].calculFitnessObjectif3()   
     
+    # Créée une nouvelle génération à partir de la génération précédente et des enfants créés
     def creationNouvelleGeneration(self, enfants):
         self.individus.extend(enfants)
         self.individus.sort(key=sortFitnessCentreSESSAD)
         self.individus = self.individus[0: self.taillePopulation]  
         for i in range(len(self.individus)):
-            print(self.individus[i].fitness)
+            print("Fitness", self.individus[i].fitness)
         
 # Cette fonction est utilisé pour trier les individus par leur fitness    
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):
