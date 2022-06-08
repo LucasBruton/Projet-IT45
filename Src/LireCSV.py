@@ -23,7 +23,7 @@ def lectureMission(nomFichierMission, nomFichierDistance):
     for ligne in fichierMission:
         #id
         id = int(ligne[0])-1
-
+        print(ligne[1])
         #Jour de la semaine
         jourDeLaSemaineInt = int(ligne[1])
         if jourDeLaSemaineInt == 1:
