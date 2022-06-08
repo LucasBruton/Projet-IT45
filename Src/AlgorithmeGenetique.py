@@ -24,10 +24,6 @@ class AlgorithmeGenetique:
         self.missions, self.distancesCentreSESSAD = lectureMission(fichierMissions, fichierDistances)[0], lectureMission(fichierMissions, fichierDistances)[1]
         self.intervenants = lectureIntervenant(fichierIntervenants)
         self.individus = []   
-        for mission in self.missions:
-            mission.printMission()
-        for intervenant in self.intervenants:
-            intervenant.printIntervenant()   
         
     # Cette fonction lance l'algorithme
     def lancerAlgo(self):

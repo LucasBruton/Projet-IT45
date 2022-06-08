@@ -145,13 +145,13 @@ class Contraintes:
 
             #Vérification de l'amplitude
             # S'il y a au moins une mission dans la journée
-            if (len(missionsDuJour) > 0):
+            if (len(missionsDuJour) > 1):
                 #Rajout de la disntance entre le centre SESSAD(i = 0) et la première mission(missionsDuJour[1].id)
                 heureFinDernieremission = missionsDuJour[len(missionsDuJour) - 1].heureFin + missionsDuJour[
                     len(missionsDuJour) - 1].minuteFin/60
                 heureDebutPremieremission = (missionsDuJour[0].heureDebut + missionsDuJour[0].minuteDebut/60)
-                tempsEntreSessadMission0 = missionsDuJour[0].distances[missionsDuJour[1].id + 1] / VITESSE_PAR_HEURE
-                tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distances[missionsDuJour[1].id + 1] / VITESSE_PAR_HEURE
+                tempsEntreSessadMission0 = missionsDuJour[0].distances[0] / VITESSE_PAR_HEURE
+                tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distances[0] / VITESSE_PAR_HEURE
                 amplitude = ((heureFinDernieremission + tempsEntreSessadDerniereMission) - (heureDebutPremieremission - tempsEntreSessadMission0))
                 if (amplitude > 12):
                     print("Amplitude dépassé jour", jour, amplitude)
@@ -176,9 +176,6 @@ class Contraintes:
 
         # print("\nContraintes n°4 : Respect de la non superposition des missions")
         if(not Contraintes.verifNonSuperpoMiss(intervenant.missions)):
-            return False
-        
-        if(not Contraintes.verifTempsDeplacement(intervenant)):
             return False
         
         return True

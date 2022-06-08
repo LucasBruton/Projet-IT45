@@ -21,7 +21,6 @@ class CentreSESSAD:
         self.intervenants = intervenants
         self.missions = missions
         self.distances = distances
-        # self.printSolution()
     
     # Attribue à chaque mission un intervenant
     def attributionMissions(self):
@@ -30,9 +29,6 @@ class CentreSESSAD:
         for mission in self.missions:
             testAttribution = self.attributionMission(mission)
             if(not testAttribution):
-                for mission in self.missions:
-                    mission.printMission()
-                self.printSolution()
                 return False
         self.missions.sort(key=sortMissionsParId)        
         return True
