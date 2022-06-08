@@ -28,9 +28,9 @@ def lectureMission():
         #id
         NombreMission += 1
         id = int(ligne[0])-1
-
+        print(ligne[1])
         #Jour de la semaine
-        jourDeLaSemaineInt = ligne[1]
+        jourDeLaSemaineInt = int(ligne[1])
         if jourDeLaSemaineInt == 1:
             jourDeLaSemaine = JOUR_DE_LA_SEMAINE.Lundi
         elif jourDeLaSemaineInt == 2:
@@ -117,7 +117,7 @@ def testPrint():
     for jour in JOUR_DE_LA_SEMAINE:
         for mission in missions[jour]:
             Mission.printMission(mission)
-            print(mission.distance[0])
+            print(mission.distances[0])
             i = 0
     for intervenant in intervenants:
         Intervenant.printIntervenant(intervenant)

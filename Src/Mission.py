@@ -24,7 +24,7 @@ class Mission:
         self.distances = distances
         self.specialite = specialite
         self.competence = competence
-        self.distance = distance
+
        
     def printMission(self):
         print("Mission "+str(self.id))
