@@ -13,7 +13,7 @@ Une mission est caractérisé par:
 - un intervenant
 """
 class Mission:
-    def __init__(self, id: int, jourDeLaSemaine: JOUR_DE_LA_SEMAINE, heureDebut: int, minuteDebut: int, heureFin: int, minuteFin: int, specialite: SPECIALITE, competence: COMPETENCE, distance: int):
+    def __init__(self, id: int, jourDeLaSemaine: JOUR_DE_LA_SEMAINE, heureDebut: int, minuteDebut: int, heureFin: int, minuteFin: int, specialite: SPECIALITE, competence: COMPETENCE, distances):
         self.id = id
         self.jourDeLaSemaine = jourDeLaSemaine
         self.heureDebut = heureDebut
@@ -21,6 +21,7 @@ class Mission:
         self.heureFin = heureFin
         self.minuteFin = minuteFin
         self.intervenant = None  
+        self.distances = distances
         self.specialite = specialite
         self.competence = competence
         self.distance = distance
@@ -28,9 +29,8 @@ class Mission:
     def printMission(self):
         print("Mission "+str(self.id))
         print(self.jourDeLaSemaine)
-        print("Horaires " + str(self.heureDebut) + "h - " + str(self.heureFin) + "h")
+        print("Horaires " + str(self.heureDebut) + ":" + str(self.minuteDebut) +" - " + str(self.heureFin) + ":" + str(self.minuteFin))
         print(self.specialite)
-        print(self.competence)
-
+        print(self.competence, "\n")
     
   
