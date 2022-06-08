@@ -4,7 +4,7 @@
 
 #import
 from Mission import *
-from Constants import COMPETENCE, SPECIALITE, JOUR_DE_LA_SEMAINE, QUOTA_DE_TRAVAIL
+from Constants import *
 
 
 # Constraintes du projet
@@ -107,9 +107,57 @@ class Contraintes:
                     return False
         return True
             
-            
-    def verifTempsDeplacement(self):
-        pass
+    #Verification du temps de déplacement, il va vérifier la distance entre la mission actuel et la mission précédente
+    def verifTempsDeplacement(intervenant):
+        for jour in JOUR_DE_LA_SEMAINE:
+            iMission = 0
+            nombreHeureTravaille = 0
+            missionsDuJour = intervenant.missions[jour]
+            for i in range(1, len(missionsDuJour)):
+                tempsEntreMission = 0
+                tempsEntreMission = missionsDuJour[i].distance[missionsDuJour[i - 1].id] / VITESSE_PAR_HEURE
+                nombreHeureTravaille += (missionsDuJour[i].heureFin * 60 + missionsDuJour[i].minuteFin -
+                                         missionsDuJour[i].heureDebut * 60 + missionsDuJour[i].minuteDebut) / 60 \
+                                        + tempsEntreMission
+
+
+                #vérification du temps entre 2 missions
+                if ((missionsDuJour[i].heureDebut*60+missionsDuJour[i].minuteDebut - tempsEntreMission*60) <
+                        (missionsDuJour[i-1].heureFin * 60 + missionsDuJour[i-1].minuteFin)):
+                    return False
+
+                #Vérification du quota de travail
+                if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
+                    if (nombreHeureTravaille > 9):
+                        print("Intervenant", intervenant.id, jour, "False")
+                        return False
+                    else:
+                        print("Intervenant ", intervenant.id, jour, "True")
+                        return True
+
+                else:
+                    if (nombreHeureTravaille > 7):
+                        print("Intervenant ", intervenant.id, jour, "False")
+                        return False
+                    else:
+                        print("Intervenant ", intervenant.id, jour, "True")
+                        return True
+
+            #Vérification de l'amplitude
+            # S'il y a au moins une mission dans la journée
+            if (len(missionsDuJour) > 0):
+                #Rajout de la disntance entre le centre SESSAD(i = 0) et la première mission(missionsDuJour[1].id)
+                heureFinDernieremission = missionsDuJour[len(missionsDuJour) - 1].heureFin + missionsDuJour[
+                    len(missionsDuJour) - 1].minuteFin/60
+                heureDebutPremieremission = (missionsDuJour[0].heureDebut + missionsDuJour[0].minuteDebut/60)
+                tempsEntreSessadMission0 = missionsDuJour[0].distance[missionsDuJour[1].id] / VITESSE_PAR_HEURE
+                tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distance[missionsDuJour[1].id] / VITESSE_PAR_HEURE
+                amplitude = ((heureFinDernieremission + tempsEntreSessadDerniereMission) - (heureDebutPremieremission - tempsEntreSessadMission0))
+                if (amplitude > 12):
+                    print("Amplitude dépassé jour", jour, amplitude)
+                    return False
+
+
 
 
     # Vérifie toutes les contraintes hard pour un intervenant

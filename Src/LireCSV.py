@@ -12,18 +12,17 @@ def lectureMission():
     fichierMission = csv.reader(fileMission)
     fichierDistance = csv.reader(fileDistance)
     NombreMission = 0
-    distance = []
-    missions = {
+    distances = []
+    missionsParJour = {
         JOUR_DE_LA_SEMAINE.Lundi: [],
         JOUR_DE_LA_SEMAINE.Mardi: [],
         JOUR_DE_LA_SEMAINE.Mercredi: [],
         JOUR_DE_LA_SEMAINE.Jeudi: [],
         JOUR_DE_LA_SEMAINE.Vendredi: []
     }
-
     #Récupère la distance
     for ligne in fichierDistance:
-        distance.append(ligne)
+        distances.append(ligne)
 
     for ligne in fichierMission:
         #id
@@ -66,9 +65,9 @@ def lectureMission():
             specialite = SPECIALITE.Musique
 
 
-        missions[jourDeLaSemaine].append(Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence, distance[NombreMission]))
+        missionsParJour[jourDeLaSemaine].append(Mission(id, jourDeLaSemaine, heureDebut, minuteDebut, heureFin, minuteFin, specialite, competence, distances[NombreMission]))
     fileMission.close()
-    return missions, NombreMission
+    return missionsParJour, NombreMission
 
 #fonction qui lit le fichier Intervenant.csv
 def lectureIntervenant():
@@ -118,7 +117,7 @@ def testPrint():
     for jour in JOUR_DE_LA_SEMAINE:
         for mission in missions[jour]:
             #Mission.printMission(mission)
-            #print(mission.id)
+            print(mission.distance[0])
             i = 0
     for intervenant in intervenants:
         Intervenant.printIntervenant(intervenant)
