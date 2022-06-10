@@ -19,10 +19,12 @@ class Mission:
         self.heureDebut = heureDebut
         self.minuteDebut = minuteDebut
         self.heureFin = heureFin
+        self.minuteFin = minuteFin
         self.intervenant = None  
         self.distances = distances
         self.specialite = specialite
         self.competence = competence
+
        
     def printMission(self):
         print("Mission "+str(self.id))
