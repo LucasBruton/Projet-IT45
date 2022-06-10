@@ -19,7 +19,6 @@ class Mission:
         self.heureDebut = heureDebut
         self.minuteDebut = minuteDebut
         self.heureFin = heureFin
-        self.minuteFin = minuteFin
         self.intervenant = None  
         self.distances = distances
         self.specialite = specialite
