@@ -9,7 +9,6 @@ from Constants import *
 
 # Constraintes du projet
 class Contraintes:
-
     # Une mission ne peut être assignée qu'à une intervenant ayant la même compétence
     def verifCompetenceInter(intervenant):
         for jour in JOUR_DE_LA_SEMAINE:
