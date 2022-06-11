@@ -9,7 +9,6 @@ from Constants import *
 
 # Constraintes du projet
 class Contraintes:
-
     # Une mission ne peut être assignée qu'à une intervenant ayant la même compétence
     def verifCompetenceInter(intervenant):
         for jour in JOUR_DE_LA_SEMAINE:
@@ -71,6 +70,7 @@ class Contraintes:
 
     #Respecter les heures maximales à travailler par jour
     def verifHeureMaxi(intervenant):
+        nbrHeureTravSem = 0
         for jour in JOUR_DE_LA_SEMAINE:
             nombreHeureTravaille = 0
             for mission in intervenant.missions[jour]:
@@ -79,18 +79,22 @@ class Contraintes:
                 if(nombreHeureTravaille > 10):
                     # print("Intervenant", intervenant.id, jour, "False")
                     return False
-                else:
-                    # print("Intervenant ", intervenant.id, jour, "True")
-                    return True
-
             else:
                 if(nombreHeureTravaille > 8):
                     # print("Intervenant ", intervenant.id, jour, "False")
                     return False
-                else:
-                    # print("Intervenant ", intervenant.id, jour, "True")
-                    return True
+            nbrHeureTravSem  += nombreHeureTravaille
+        #Vérification heures travaillées par semaine
+        if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
+            if (nbrHeureTravSem > 45):
+                # print("Intervenant", intervenant.id, jour, "False")
+                return False
+        else:
+            if (nombreHeureTravaille > 35):
+                # print("Intervenant ", intervenant.id, jour, "False")
+                return False
 
+        return True
     """Fonction permettant de vérifier une aplitude de 12h pour chaque intervenant"""
     def verifAmpliJour(missionIntervenant):
         for jour in JOUR_DE_LA_SEMAINE:
@@ -179,10 +183,3 @@ class Contraintes:
             return False
         
         return True
-
-
-
-
-
-
-
