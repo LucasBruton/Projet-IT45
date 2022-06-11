@@ -62,10 +62,10 @@ class Contraintes:
                     penaliteTotal += penalite
 
                 #Si l'heure de debut commence entre 12 et 14 et que l'heure de début commence entre 12 et 13h
-                if (720 <= MinDebutMiss <= 840 and MinDebutMiss - 720 < 60):
+                if (720 <= MinDebutMiss <= 840 and 0 < MinDebutMiss - 720 < 60):
                         penaliteTotal += penalite
                 # Si l'heure de fin est entre 12 et 14 et que l'heure de début commence entre 13 et 14h
-                if (720 <= MinFinMiss <= 840 and 840 - MinFinMiss < 60):
+                if (720 <= MinFinMiss <= 840 and 0 < 840 - MinFinMiss < 60):
                         penaliteTotal += penalite
                 i+=1
                 
