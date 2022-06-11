@@ -62,6 +62,9 @@ class AlgorithmeGenetique:
         elif(numFonctionObjectif == 3):
             self.fonctionObjectif3()
         
+        for i in range(len(self.individus)):
+            self.individus[i].fitness * (1 + Contraintes.verifAllContraintesSoft(self.individus[i].centreSESSAD.intervenants, self.penaliteContraintesSoft))
+            
         self.individus.sort(key=sortFitnessCentreSESSAD)
         for i in range(len(self.individus)):
             print("Fitness: ", self.individus[i].fitness)
@@ -245,7 +248,10 @@ class AlgorithmeGenetique:
             self.fitnessEnfantFonctionObjectif2(enfants)
         elif(numFonctionObjective == 3):
             self.fitnessEnfantFonctionObjectif3(enfants)
-    
+            
+        for i in range(len(enfants)):
+            enfants[i].fitness * (1 + Contraintes.verifAllContraintesSoft(enfants[i].centreSESSAD.intervenants, self.penaliteContraintesSoft))
+         
     # Calcul le fitness des enfants en fonction de la 1e fonction objective
     def fitnessEnfantFonctionObjectif1(self, enfants):            
         for i in range(len(enfants)):
