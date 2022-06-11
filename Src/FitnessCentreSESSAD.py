@@ -9,6 +9,7 @@ class FitnessCentreSESSAD:
         self.fitness = 0
         self.proba = 0
     
+    # Calcul l'écart type d'une liste
     def calculEcartType(self, liste):
         moyenne = 0
         for i in range(len(liste)):
