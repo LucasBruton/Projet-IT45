@@ -57,11 +57,15 @@ class Contraintes:
                         if(MinDebutMiss - missionsDuJour[i-1].heureFin*60+missionsDuJour[i-1].minuteFin) < 60:
                             return False
 
-                if (720<MinDebutMiss and MinFinMiss > 840):
+                #Si la mission commence à 12h et termine après 14h
+                if (720>MinDebutMiss and MinFinMiss > 840):
                     return False
-                #Si l'heure de debut ou l'heure de fin est entre 12h et 14h
-                if ((720 <= MinDebutMiss <= 840) or (720 <= MinFinMiss <= 840)):
-                    if(840-MinFinMiss < 60 or MinDebutMiss-720 < 60):
+
+                #Si l'heure de debut commence entre 12 et 14 et que l'heure de début commence entre 12 et 13h
+                if (720 <= MinDebutMiss <= 840 and MinDebutMiss - 720 < 60):
+                        return False
+                # Si l'heure de fin est entre 12 et 14 et que l'heure de début commence entre 13 et 14h
+                if (720 <= MinFinMiss <= 840 and 840 - MinFinMiss < 60):
                         return False
                 i+=1
         return True
@@ -73,7 +77,8 @@ class Contraintes:
         nbrHeureTravSem = 0
         for jour in JOUR_DE_LA_SEMAINE:
             nombreHeureTravaille = 0
-            for mission in intervenant.missions[jour]:
+            missionsDuJour = intervenant.missions[jour]
+            for mission in missionsDuJour:
                 nombreHeureTravaille += (mission.heureFin*60+mission.minuteFin - mission.heureDebut*60+mission.minuteDebut)/60
             if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
                 if(nombreHeureTravaille > 10):
@@ -128,6 +133,7 @@ class Contraintes:
                 #vérification du temps entre 2 missions
                 if ((missionsDuJour[i].heureDebut*60+missionsDuJour[i].minuteDebut - tempsEntreMission*60) <
                         (missionsDuJour[i-1].heureFin * 60 + missionsDuJour[i-1].minuteFin)):
+                    print(missionsDuJour[i], missionsDuJour[i - 1].id, tempsEntreMission)
                     return False
 
                 #Vérification du quota de travail
@@ -135,18 +141,10 @@ class Contraintes:
                     if (nombreHeureTravaille > 9):
                         print("Intervenant", intervenant.id, jour, "False")
                         return False
-                    else:
-                        print("Intervenant ", intervenant.id, jour, "True")
-                        return True
-
                 else:
                     if (nombreHeureTravaille > 7):
                         print("Intervenant ", intervenant.id, jour, "False")
                         return False
-                    else:
-                        print("Intervenant ", intervenant.id, jour, "True")
-                        return True
-
             #Vérification de l'amplitude
             # S'il y a au moins une mission dans la journée
             if (len(missionsDuJour) > 1):
@@ -160,26 +158,32 @@ class Contraintes:
                 if (amplitude > 12):
                     print("Amplitude dépassé jour", jour, amplitude)
                     return False
+        return True
 
 
 
 
     # Vérifie toutes les contraintes hard pour un intervenant
     def verifAllContraintesHard(intervenant):
-        # print("\nContraintes n°1 : Respect du quota de travail :")
+        #print("\nContraintes n°1 : Respect du quota de travail :")
         if(not Contraintes.verifHeureMaxi(intervenant)):
             return False
         
-        # print("\nContraintes n°2 : Respect de l'amplitude de toutes les journées")
+        #print("\nContraintes n°2 : Respect de l'amplitude de toutes les journées")
         if(not Contraintes.verifAmpliJour(intervenant.missions)):
             return False
             
-        # print("\nContraintes n°3 : Respect de la compétence de toutes les missions")
+        #print("\nContraintes n°3 : Respect de la compétence de toutes les missions")
         if(not Contraintes.verifCompetenceInter(intervenant)):
             return False
 
-        # print("\nContraintes n°4 : Respect de la non superposition des missions")
+        #print("\nContraintes n°4 : Respect de la non superposition des missions")
         if(not Contraintes.verifNonSuperpoMiss(intervenant.missions)):
             return False
-        
+        #print("\nContraintes n°5 : Respect de la pause midi")
+        if (not Contraintes.verifPauseMidi(intervenant.missions)):
+            return False
+        #print("\nContraintes n°6 : Respect de la distance entre chaque mission")
+        if (not Contraintes.verifTempsDeplacement(intervenant)):
+            return False
         return True
