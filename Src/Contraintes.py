@@ -7,7 +7,7 @@ from Mission import *
 from Constants import *
 
 
-# Constraintes du projet
+#Constraintes du projet
 class Contraintes:
     # Une mission ne peut être assignée qu'à une intervenant ayant la même compétence
     def verifCompetenceInter(intervenant):
@@ -16,21 +16,20 @@ class Contraintes:
             # pour chaque mission dans les missions de l'intervenant
             """Pour chaque compétence de mission, vérifier si elle correspond à l'intervenant"""
             for mission in missionsDuJour:
-                               
+                #si la compétence de la mission correspond à la compétence de l'intervenant
                 if mission.competence != intervenant.competence:
                     return False
         return True
 
     # Chaque intervenant ne peut réaliser qu'une mission à la fois
     def verifNonSuperpoMiss(missionIntervenant):
-
         for jour in JOUR_DE_LA_SEMAINE:
             iMission = 0
             missionsDuJour = missionIntervenant[jour]
             # pour chaque mission dans les missions de l'intervenant
             for mission in missionsDuJour:
                 """Vérification que l'heure de fin d'une mission et plus grand ou égal à l'heure de début de la
-                        prochaine mission de la journée alors l'intervenant effectue pls missions à la fois"""
+                        prochaine mission de la journée alors l'intervenant effectue plusieurs missions à la fois"""
                 if(iMission < len(missionsDuJour)-1):
                     if ((mission.heureFin*60 + mission.minuteFin) >= (missionsDuJour[iMission+1].heureDebut*60
                                                                       +missionsDuJour[iMission+1].minuteDebut)):
@@ -64,7 +63,8 @@ class Contraintes:
                 #Si l'heure de debut commence entre 12 et 14 et que l'heure de début commence entre 12 et 13h
                 if (720 <= MinDebutMiss <= 840 and 0 < MinDebutMiss - 720 < 60):
                         penaliteTotal += penalite
-                # Si l'heure de fin est entre 12 et 14 et que l'heure de début commence entre 13 et 14h
+
+                # Si l'heure de fin est entre 12 et 14 et que l'heure de début commence entre 13 et 14h car la durée min est 1h
                 if (720 <= MinFinMiss <= 840 and 0 < 840 - MinFinMiss < 60):
                         penaliteTotal += penalite
                 i+=1
@@ -80,6 +80,7 @@ class Contraintes:
             nombreHeureTravaille = 0
             missionsDuJour = intervenant.missions[jour]
             for mission in missionsDuJour:
+                #le nombre d'heures travaillées est en minutes
                 nombreHeureTravaille += (mission.heureFin*60+mission.minuteFin - mission.heureDebut*60+mission.minuteDebut)/60
             if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
                 if(nombreHeureTravaille > 10):
@@ -101,7 +102,7 @@ class Contraintes:
                 return False
 
         return True
-    """Fonction permettant de vérifier une aplitude de 12h pour chaque intervenant"""
+    """Fonction permettant de vérifier une amplitude de 12h pour chaque intervenant"""
     def verifAmpliJour(missionIntervenant):
         for jour in JOUR_DE_LA_SEMAINE:
             missionsDuJour = missionIntervenant[jour]
@@ -110,6 +111,7 @@ class Contraintes:
             moins l'heure de début de la première mission de la journée"""
             #S'il y a au moins une mission dans la journée
             if(len(missionsDuJour) > 0):
+                """l'amplitude correspond à la différence entre l'heure de fin de la dernière mission et l'heure de début de la première mission"""
                 amplitude = ((missionsDuJour[len(missionsDuJour)-1].heureFin*60 + missionsDuJour[len(missionsDuJour)-1].minuteFin)/60\
                             - (missionsDuJour[0].heureDebut*60 + missionsDuJour[0].minuteDebut)/60)
                 if(amplitude > 12):
@@ -127,6 +129,7 @@ class Contraintes:
             for i in range(1, len(missionsDuJour)):
                 tempsEntreMission = 0
                 tempsEntreMission = missionsDuJour[i].distances[missionsDuJour[i - 1].id + 1] / VITESSE_PAR_HEURE
+
                 nombreHeureTravaille += (missionsDuJour[i].heureFin * 60 + missionsDuJour[i].minuteFin -
                                          missionsDuJour[i].heureDebut * 60 + missionsDuJour[i].minuteDebut) / 60 \
                                         + tempsEntreMission
