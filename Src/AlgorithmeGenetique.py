@@ -41,8 +41,20 @@ class AlgorithmeGenetique:
         self.evaluationPopulation(2)
         self.individus = self.individus[0: math.ceil(len(self.individus)/2)]  
         self.evaluationPopulation(3)
+        
+        # Print la meilleur solution
         print("Meilleur solution:\n")
         self.individus[0].centreSESSAD.printSolution()
+        self.individus[0].calculFitnessObjectif1()
+        penaliteSoft = 1 + Contraintes.verifAllContraintesSoft(self.individus[0].centreSESSAD.intervenants, self.penaliteContraintesSoft)
+        self.individus[0].fitness = self.individus[0].fitness * penaliteSoft
+        print("Fitnness 1 ", self.individus[0].fitness)
+        self.individus[0].calculFitnessObjectif2(len(self.missions))
+        self.individus[0].fitness = self.individus[0].fitness * penaliteSoft
+        print("Fitnness 2 ", self.individus[0].fitness)
+        self.individus[0].calculFitnessObjectif3()
+        self.individus[0].fitness = self.individus[0].fitness * penaliteSoft
+        print("Fitnness 3 ", self.individus[0].fitness)
         
     # Cette fonction crée la 1e génération d'indivdus
     def creationIndividus(self):
@@ -63,11 +75,9 @@ class AlgorithmeGenetique:
             self.fonctionObjectif3()
         
         for i in range(len(self.individus)):
-            self.individus[i].fitness * (1 + Contraintes.verifAllContraintesSoft(self.individus[i].centreSESSAD.intervenants, self.penaliteContraintesSoft))
+            self.individus[i].fitness = self.individus[i].fitness * (1 + Contraintes.verifAllContraintesSoft(self.individus[i].centreSESSAD.intervenants, self.penaliteContraintesSoft))
             
         self.individus.sort(key=sortFitnessCentreSESSAD)
-        for i in range(len(self.individus)):
-            print("Fitness: ", self.individus[i].fitness)
     
     """ 
     Calcul les fitness de tous les individus en fonction: 
@@ -104,7 +114,6 @@ class AlgorithmeGenetique:
         
         for i in range(self.taillePopulation):
            self.individus[i].calculProba(sommeUnsurFitness)
-           print("Proba ", self.individus[i].proba)
         
     # Cette fonction croise les indivis pour créer des enfants
     def croisementParents(self):
@@ -250,7 +259,7 @@ class AlgorithmeGenetique:
             self.fitnessEnfantFonctionObjectif3(enfants)
             
         for i in range(len(enfants)):
-            enfants[i].fitness * (1 + Contraintes.verifAllContraintesSoft(enfants[i].centreSESSAD.intervenants, self.penaliteContraintesSoft))
+            enfants[i].fitness = enfants[i].fitness * (1 + Contraintes.verifAllContraintesSoft(enfants[i].centreSESSAD.intervenants, self.penaliteContraintesSoft))
          
     # Calcul le fitness des enfants en fonction de la 1e fonction objective
     def fitnessEnfantFonctionObjectif1(self, enfants):            
@@ -272,8 +281,6 @@ class AlgorithmeGenetique:
         self.individus.extend(enfants)
         self.individus.sort(key=sortFitnessCentreSESSAD)
         self.individus = self.individus[0: self.taillePopulation]  
-        for i in range(len(self.individus)):
-            print("Fitness", self.individus[i].fitness)
         
 # Cette fonction est utilisé pour trier les individus par leur fitness    
 def sortFitnessCentreSESSAD(fitnessCentreSESSAD: FitnessCentreSESSAD):

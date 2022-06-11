@@ -38,13 +38,10 @@ class Intervenant:
     # Affiche les données de l'intervenant
     def printIntervenant(self):
         print("Intervenant "+str(self.id))
-        print(self.specialite)
-        print(self.competence)
-        print(self.quotaTravail)
-        print("\n")
         for missionsDuJour in self.missions:
             for mission in self.missions[missionsDuJour]:
                 mission.printMission()
+        print()
 
 
 # Cette fonction permet de trier le tableau des missions d'un jour par horaire de début

@@ -84,21 +84,17 @@ class Contraintes:
                 nombreHeureTravaille += (mission.heureFin*60+mission.minuteFin - mission.heureDebut*60+mission.minuteDebut)/60
             if(intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
                 if(nombreHeureTravaille > 10):
-                    # print("Intervenant", intervenant.id, jour, "False")
                     return False
             else:
                 if(nombreHeureTravaille > 8):
-                    # print("Intervenant ", intervenant.id, jour, "False")
                     return False
             nbrHeureTravSem  += nombreHeureTravaille
         #Vérification heures travaillées par semaine
         if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
             if (nbrHeureTravSem > 45):
-                # print("Intervenant", intervenant.id, jour, "False")
                 return False
         else:
             if (nombreHeureTravaille > 35):
-                # print("Intervenant ", intervenant.id, jour, "False")
                 return False
 
         return True
@@ -115,7 +111,6 @@ class Contraintes:
                 amplitude = ((missionsDuJour[len(missionsDuJour)-1].heureFin*60 + missionsDuJour[len(missionsDuJour)-1].minuteFin)/60\
                             - (missionsDuJour[0].heureDebut*60 + missionsDuJour[0].minuteDebut)/60)
                 if(amplitude > 12):
-                    # print("Amplitude dépassé jour", jour, amplitude)
                     return False
         return True
             
@@ -138,17 +133,14 @@ class Contraintes:
                 #vérification du temps entre 2 missions
                 if ((missionsDuJour[i].heureDebut*60+missionsDuJour[i].minuteDebut - tempsEntreMission*60) <
                         (missionsDuJour[i-1].heureFin * 60 + missionsDuJour[i-1].minuteFin)):
-                    #print(missionsDuJour[i], missionsDuJour[i - 1].id, tempsEntreMission)
                     return False
 
                 #Vérification du quota de travail
                 if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
                     if (nombreHeureTravaille > 10):
-                        #print("Intervenant", intervenant.id, jour, "False")
                         return False
                 else:
                     if (nombreHeureTravaille > 8):
-                        #print("Intervenant ", intervenant.id, jour, "False")
                         return False
             #Vérification de l'amplitude
             # S'il y a au moins une mission dans la journée
@@ -161,16 +153,13 @@ class Contraintes:
                 tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distances[0] / VITESSE_PAR_HEURE
                 amplitude = ((heureFinDernieremission + tempsEntreSessadDerniereMission) - (heureDebutPremieremission - tempsEntreSessadMission0))
                 if (amplitude > 12):
-                    #print("Amplitude dépassé jour", jour, amplitude)
                     return False
         # Vérification heures travaillées par semaine
         if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
             if (nbrHeureTravSem > 45):
-                # print("Intervenant", intervenant.id, jour, "False")
                 return False
         else:
             if (nombreHeureTravaille > 35):
-                # print("Intervenant ", intervenant.id, jour, "False")
                 return False
         return True
 
@@ -179,32 +168,26 @@ class Contraintes:
 
     # Vérifie toutes les contraintes hard pour un intervenant
     def verifAllContraintesHard(intervenant):
-        #print("\nContraintes n°1 : Respect du quota de travail :")
         if(not Contraintes.verifHeureMaxi(intervenant)):
             return False
         
-        #print("\nContraintes n°2 : Respect de l'amplitude de toutes les journées")
         if(not Contraintes.verifAmpliJour(intervenant.missions)):
             return False
             
-        #print("\nContraintes n°3 : Respect de la compétence de toutes les missions")
         if(not Contraintes.verifCompetenceInter(intervenant)):
             return False
 
-        #print("\nContraintes n°4 : Respect de la non superposition des missions")
         if(not Contraintes.verifNonSuperpoMiss(intervenant.missions)):
             return False
         
-        #print("\nContraintes n°6 : Respect de la distance entre chaque mission")
         if (not Contraintes.verifTempsDeplacement(intervenant)):
             return False
         return True
     
-    # Calcule les pénalités pour les contraintes soft
+    # Calcule la pénalité total pour les contraintes soft
     def verifAllContraintesSoft(intervenants, penalite: float):
         penaliteTotal = 0
         for intervenant in intervenants:
             penaliteTotal += Contraintes.verifPauseMidi(intervenant.missions, penalite)
-         
-        print("PenaliteTotal ", penaliteTotal)   
+          
         return penaliteTotal

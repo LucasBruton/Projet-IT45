@@ -25,12 +25,8 @@ class Mission:
         self.specialite = specialite
         self.competence = competence
 
-       
+    # Affiche les données de la mission  
     def printMission(self):
         print("Mission "+str(self.id))
-        print(self.jourDeLaSemaine)
-        print("Horaires " + str(self.heureDebut) + ":" + str(self.minuteDebut) +" - " + str(self.heureFin) + ":" + str(self.minuteFin))
-        print(self.specialite)
-        print(self.competence, "\n")
     
   
