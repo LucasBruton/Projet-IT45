@@ -16,7 +16,7 @@ class Contraintes:
             # pour chaque mission dans les missions de l'intervenant
             """Pour chaque compétence de mission, vérifier si elle correspond à l'intervenant"""
             for mission in missionsDuJour:
-                
+                               
                 if mission.competence != intervenant.competence:
                     return False
         return True
@@ -59,13 +59,16 @@ class Contraintes:
 
                 #Si la mission commence à 12h et termine après 14h
                 if (720>MinDebutMiss and MinFinMiss > 840):
+                    print("a")
                     return False
 
                 #Si l'heure de debut commence entre 12 et 14 et que l'heure de début commence entre 12 et 13h
-                if (720 <= MinDebutMiss <= 840 and MinDebutMiss - 720 < 60):
+                if (720 <= MinDebutMiss <= 840 and 0 < MinDebutMiss - 720 < 60):
+                        print(MinDebutMiss, mission.id)
                         return False
                 # Si l'heure de fin est entre 12 et 14 et que l'heure de début commence entre 13 et 14h
-                if (720 <= MinFinMiss <= 840 and 840 - MinFinMiss < 60):
+                if (720 <= MinFinMiss <= 840 and 0 < 840 - MinFinMiss < 60):
+                        print("c")
                         return False
                 i+=1
         return True
@@ -118,6 +121,7 @@ class Contraintes:
             
     #Verification du temps de déplacement, il va vérifier la distance entre la mission actuel et la mission précédente
     def verifTempsDeplacement(intervenant):
+        nbrHeureTravSem = 0
         for jour in JOUR_DE_LA_SEMAINE:
             iMission = 0
             nombreHeureTravaille = 0
@@ -133,17 +137,17 @@ class Contraintes:
                 #vérification du temps entre 2 missions
                 if ((missionsDuJour[i].heureDebut*60+missionsDuJour[i].minuteDebut - tempsEntreMission*60) <
                         (missionsDuJour[i-1].heureFin * 60 + missionsDuJour[i-1].minuteFin)):
-                    print(missionsDuJour[i], missionsDuJour[i - 1].id, tempsEntreMission)
+                    #print(missionsDuJour[i], missionsDuJour[i - 1].id, tempsEntreMission)
                     return False
 
                 #Vérification du quota de travail
                 if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
-                    if (nombreHeureTravaille > 9):
-                        print("Intervenant", intervenant.id, jour, "False")
+                    if (nombreHeureTravaille > 10):
+                        #print("Intervenant", intervenant.id, jour, "False")
                         return False
                 else:
-                    if (nombreHeureTravaille > 7):
-                        print("Intervenant ", intervenant.id, jour, "False")
+                    if (nombreHeureTravaille > 8):
+                        #print("Intervenant ", intervenant.id, jour, "False")
                         return False
             #Vérification de l'amplitude
             # S'il y a au moins une mission dans la journée
@@ -156,8 +160,17 @@ class Contraintes:
                 tempsEntreSessadDerniereMission = missionsDuJour[len(missionsDuJour) - 1].distances[0] / VITESSE_PAR_HEURE
                 amplitude = ((heureFinDernieremission + tempsEntreSessadDerniereMission) - (heureDebutPremieremission - tempsEntreSessadMission0))
                 if (amplitude > 12):
-                    print("Amplitude dépassé jour", jour, amplitude)
+                    #print("Amplitude dépassé jour", jour, amplitude)
                     return False
+        # Vérification heures travaillées par semaine
+        if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
+            if (nbrHeureTravSem > 45):
+                # print("Intervenant", intervenant.id, jour, "False")
+                return False
+        else:
+            if (nombreHeureTravaille > 35):
+                # print("Intervenant ", intervenant.id, jour, "False")
+                return False
         return True
 
 

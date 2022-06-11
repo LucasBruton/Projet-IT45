@@ -5,8 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="856d4fb3-a58b-4803-b786-8f1b415ae51a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Src/Contraintes.py" beforeDir="false" afterPath="$PROJECT_DIR$/Src/Contraintes.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Src/Mission.py" beforeDir="false" afterPath="$PROJECT_DIR$/Src/Mission.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
