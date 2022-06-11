@@ -39,8 +39,8 @@ class Contraintes:
         return True
 
     #Accorder à chaque intervenant au moins une heure de pause midi par jour entre midi et 14h
-    def verifPauseMidi(missionIntervenant):
-        #missionPauseMidi = 0
+    def verifPauseMidi(missionIntervenant, penalite: float):
+        penaliteTotal = 0
         for jour in JOUR_DE_LA_SEMAINE:
             i = 0
             missionsDuJour = missionIntervenant[jour]
@@ -55,20 +55,21 @@ class Contraintes:
                         """Si la différence entre l'heure début de la mission et l'heure de fin de celle d'avant
                         est inférieur à 1h(60 minutes)"""
                         if(MinDebutMiss - missionsDuJour[i-1].heureFin*60+missionsDuJour[i-1].minuteFin) < 60:
-                            return False
+                            penaliteTotal += penalite
 
                 #Si la mission commence à 12h et termine après 14h
                 if (720>MinDebutMiss and MinFinMiss > 840):
-                    return False
+                    penaliteTotal += penalite
 
                 #Si l'heure de debut commence entre 12 et 14 et que l'heure de début commence entre 12 et 13h
                 if (720 <= MinDebutMiss <= 840 and MinDebutMiss - 720 < 60):
-                        return False
+                        penaliteTotal += penalite
                 # Si l'heure de fin est entre 12 et 14 et que l'heure de début commence entre 13 et 14h
                 if (720 <= MinFinMiss <= 840 and 840 - MinFinMiss < 60):
-                        return False
+                        penaliteTotal += penalite
                 i+=1
-        return True
+                
+        return penaliteTotal
 
 
 
@@ -138,11 +139,11 @@ class Contraintes:
 
                 #Vérification du quota de travail
                 if (intervenant.quotaTravail == QUOTA_DE_TRAVAIL.TempsPlein):
-                    if (nombreHeureTravaille > 9):
+                    if (nombreHeureTravaille > 10):
                         print("Intervenant", intervenant.id, jour, "False")
                         return False
                 else:
-                    if (nombreHeureTravaille > 7):
+                    if (nombreHeureTravaille > 8):
                         print("Intervenant ", intervenant.id, jour, "False")
                         return False
             #Vérification de l'amplitude
@@ -180,10 +181,17 @@ class Contraintes:
         #print("\nContraintes n°4 : Respect de la non superposition des missions")
         if(not Contraintes.verifNonSuperpoMiss(intervenant.missions)):
             return False
-        #print("\nContraintes n°5 : Respect de la pause midi")
-        if (not Contraintes.verifPauseMidi(intervenant.missions)):
-            return False
+        
         #print("\nContraintes n°6 : Respect de la distance entre chaque mission")
         if (not Contraintes.verifTempsDeplacement(intervenant)):
             return False
         return True
+    
+    # Calcule les pénalités pour les contraintes soft
+    def verifAllContraintesSoft(intervenants, penalite: float):
+        penaliteTotal = 0
+        for intervenant in intervenants:
+            penaliteTotal += Contraintes.verifPauseMidi(intervenant.missions, penalite)
+         
+        print("PenaliteTotal ", penaliteTotal)   
+        return penaliteTotal
