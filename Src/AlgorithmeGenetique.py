@@ -195,6 +195,7 @@ class AlgorithmeGenetique:
         for i in range(nombreChangements):
             randomMission = missionsEnfant[random.randint(0, len(missionsEnfant) - 1)]
             previousIntervenant = randomMission.intervenant
+            previousIntervenant.removeMission(randomMission)
             listIntervenants = copy.copy(enfant.centreSESSAD.intervenants)
             listIntervenants.remove(previousIntervenant)
 
@@ -211,6 +212,7 @@ class AlgorithmeGenetique:
             
             if(randomMission.intervenant == None):
                 randomMission.intervenant = previousIntervenant
+                previousIntervenant.addMission(randomMission)
     
             missionsEnfant.remove(randomMission)
     
